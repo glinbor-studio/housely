@@ -34,7 +34,7 @@ interface ExpensesViewProps extends LayerProps {
   error: string | null
   // Below everything and small: the link to Tricount, for the people who still use it
   footer: ReactNode
-  // When set, shows a WhatsApp share button with a settlement summary for the closing period
+  // When set, the shared summary mentions the closing date of the period
   periodCloseDate?: string
   flatName?: string
   // Each resolves to whether it was saved
@@ -109,10 +109,12 @@ export const ExpensesView = ({
   const mine = net[currentMemberId] ?? 0
   const standing = expenses.length === 0 ? 'empty' : mine > 0 ? 'owed' : mine < 0 ? 'owe' : 'even'
 
-  const buildWhatsAppText = (): string => {
+  const buildShareText = (): string => {
     const total = expenses.reduce((sum, e) => (e.kind === 'expense' ? sum + e.amountCents : sum), 0)
     const dateLabel = periodCloseDate ? formatDay(periodCloseDate, locale) : ''
-    const header = `🧾 ${t('period.whatsapp.header', { name: flatName ?? '', date: dateLabel })}\n`
+    const header = periodCloseDate
+      ? `${t('period.whatsapp.header', { name: flatName ?? '', date: dateLabel })}\n`
+      : `${t('expenses.whatsapp.header', { name: flatName ?? '' })}\n`
     const totalLine = `💰 ${t('period.whatsapp.total', { amount: euros(total) })}\n`
     const balanceLines = people
       .filter((p) => net[p.id] !== undefined && net[p.id] !== 0)
@@ -122,6 +124,7 @@ export const ExpensesView = ({
           : `${p.name}: -${euros(-net[p.id])} (${t('period.whatsapp.owes')})`,
       )
       .join('\n')
+    const balancesLine = balanceLines || t('expenses.whatsapp.settled')
     const paymentLines =
       payments.length > 0
         ? `\n${t('period.whatsapp.pending')}:\n` +
@@ -129,8 +132,8 @@ export const ExpensesView = ({
             .map((pmt) => `· ${nameOf(pmt.from)} → ${nameOf(pmt.to)}: ${euros(pmt.amountCents)}`)
             .join('\n')
         : ''
-    const footer = `\n${t('period.whatsapp.settle', { date: dateLabel })}`
-    return header + totalLine + balanceLines + paymentLines + footer
+    const footer = periodCloseDate ? `\n${t('period.whatsapp.settle', { date: dateLabel })}` : ''
+    return header + totalLine + balancesLine + paymentLines + footer
   }
 
   return (
@@ -202,9 +205,9 @@ export const ExpensesView = ({
         </CardContent>
       </Card>
 
-      {periodCloseDate && mode.kind === 'list' ? (
+      {expenses.length > 0 && mode.kind === 'list' ? (
         <ShareButton
-          message={buildWhatsAppText()}
+          message={buildShareText()}
           label={t('period.whatsapp.share')}
           variant="outlined"
           size="large"
