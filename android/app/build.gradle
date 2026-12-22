@@ -31,9 +31,10 @@ android {
         resValue 'string', 'app_name', appLabel
         resValue 'string', 'default_url', "https://${twaHost}/"
         // Tells Android that this app and the website belong together (the website says it back in
-        // /.well-known/assetlinks.json: that is what hides the address bar)
+        // /.well-known/assetlinks.json: that is what hides the address bar). The quotes must stay
+        // escaped, or the resource compiler eats them and the statement is no longer valid JSON
         resValue 'string', 'asset_statements',
-                '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://' + twaHost + '"}}]'
+                '[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"https://' + twaHost + '\\"}}]'
     }
 
     signingConfigs {
