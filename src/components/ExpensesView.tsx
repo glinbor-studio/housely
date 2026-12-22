@@ -205,15 +205,6 @@ export const ExpensesView = ({
         </CardContent>
       </Card>
 
-      {expenses.length > 0 && mode.kind === 'list' ? (
-        <ShareButton
-          message={buildShareText()}
-          label={t('period.whatsapp.share')}
-          variant="outlined"
-          size="large"
-          fullWidth
-        />
-      ) : null}
       {mode.kind === 'list' ? (
         <Button
           ref={focusAddButton}
@@ -246,9 +237,18 @@ export const ExpensesView = ({
       )}
 
       <Stack component="section" aria-label={t('expenses.balances')} spacing={1.5}>
-        <Typography variant="h6" component="h3">
-          {t('expenses.balances')}
-        </Typography>
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+          <Typography variant="h6" component="h3">
+            {t('expenses.balances')}
+          </Typography>
+          {expenses.length > 0 ? (
+            <ShareButton
+              message={buildShareText()}
+              label={t('period.whatsapp.share')}
+              size="small"
+            />
+          ) : null}
+        </Stack>
         {unsettled.length === 0 ? (
           <Typography color="text.secondary">{t('expenses.settled')}</Typography>
         ) : (

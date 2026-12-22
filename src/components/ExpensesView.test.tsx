@@ -297,6 +297,19 @@ describe('ExpensesView', () => {
       expect(text).toContain('Pagos pendientes:')
     })
 
+    it('sits in the balances heading as the same small text button as the other shares', () => {
+      setup({ flatName: 'Calle Luna' })
+      const button = screen.getByRole('button', { name: /share summary/i })
+      // Same presentation as "Share list" in History and "Share rotation" in This week:
+      // a small text button with the share icon, not a large outlined full-width one
+      expect(button.className).toContain('MuiButton-text')
+      expect(button.className).toContain('MuiButton-sizeSmall')
+      expect(button.className).not.toContain('MuiButton-outlined')
+      expect(button.className).not.toContain('MuiButton-fullWidth')
+      const heading = screen.getByRole('heading', { name: 'Balances' })
+      expect(heading.parentElement?.contains(button)).toBe(true)
+    })
+
     it('is hidden when there are no expenses', () => {
       setup({ expenses: [] })
       expect(screen.queryByRole('button', { name: /share summary/i })).toBeNull()
