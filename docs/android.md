@@ -131,7 +131,9 @@ The version code that Android needs is made from the version: `1.2.3` becomes `1
 
 ## Download
 
-Every release attaches the signed APK, named `housely-X.Y.Z-release.apk`, to its GitHub Release:
+The normal way to use Housely is the installable web app at <https://housely-prod.web.app>; the APK
+is the Android alternative. Every release attaches the signed APK, named
+`housely-android-vX.Y.Z.apk`, to its GitHub Release:
 <https://github.com/glinbor-studio/housely/releases/latest>
 
 The signing key and its passwords live outside the repository, on the owner's computer, and in the

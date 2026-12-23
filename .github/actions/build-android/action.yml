@@ -86,7 +86,13 @@ runs:
           -PappVersionName="$VERSION_NAME" \
           -PappVersionCode="$VERSION_CODE"
         BUILT=$(ls android/app/build/outputs/apk/"$FOLDER"/*.apk | head -n 1)
-        APK="$RUNNER_TEMP/housely-${VERSION_NAME}-${FOLDER}.apk"
+        # The release APK is the public download, so it gets the clear name;
+        # a debug build keeps saying so in its name
+        if [ "$FOLDER" = release ]; then
+          APK="$RUNNER_TEMP/housely-android-v${VERSION_NAME}.apk"
+        else
+          APK="$RUNNER_TEMP/housely-android-debug-${VERSION_NAME}.apk"
+        fi
         cp "$BUILT" "$APK"
         echo "apk=$APK" >> "$GITHUB_OUTPUT"
         echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"

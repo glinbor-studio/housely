@@ -4,6 +4,7 @@
 
 - **Communicate** with the user in Spanish.
 - **Code, comments, commit messages, PR titles and bodies, issue text**: English only.
+- **Release notes** are user-facing, so they are in Spanish (`docs/releases/TEMPLATE.md`); download file names stay in English.
 
 ## Git workflow
 
