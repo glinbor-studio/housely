@@ -116,6 +116,8 @@ export const es: Record<keyof typeof en, string> = {
   'period.whatsapp.owes': 'debe',
   'period.whatsapp.pending': 'Pagos pendientes',
   'period.whatsapp.settle': '¡Saldad antes del {date}!',
+  'expenses.whatsapp.header': '🧾 Cuentas de {name}',
+  'expenses.whatsapp.settled': '✅ Todo saldado',
 
   // Colors of the people
   'color.blue': 'Azul',

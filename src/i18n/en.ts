@@ -115,6 +115,8 @@ export const en = {
   'period.whatsapp.owes': 'owes',
   'period.whatsapp.pending': 'Pending payments',
   'period.whatsapp.settle': 'Settle up before {date}!',
+  'expenses.whatsapp.header': '🧾 Accounts for {name}',
+  'expenses.whatsapp.settled': '✅ All settled',
 
   // Colors of the people
   'color.blue': 'Blue',

@@ -266,4 +266,68 @@ describe('ExpensesView', () => {
     setup()
     expect(screen.getByText('Tricount footer')).toBeTruthy()
   })
+
+  describe('sharing the balances summary', () => {
+    const sharedText = async (label: RegExp) => {
+      await userEvent.click(screen.getByRole('button', { name: label }))
+      const whatsapp = screen.getByRole('menuitem', { name: /whatsapp/i })
+      return decodeURIComponent((whatsapp.getAttribute('href') ?? '').split('text=')[1] ?? '')
+    }
+
+    it('is visible with expenses and no period, and shares balances and who pays whom', async () => {
+      setup({ flatName: 'Calle Luna' })
+      const text = await sharedText(/share summary/i)
+      expect(text).toContain('🧾 Accounts for Calle Luna')
+      expect(text).toContain('Total spent: €36.00')
+      expect(text).toContain('Ana: +€20.00 (is owed)')
+      expect(text).toContain('Ben: -€7.00 (owes)')
+      expect(text).toContain('Carla: -€13.00 (owes)')
+      expect(text).toContain('Pending payments:')
+      expect(text).toContain('· Ben → Ana: €7.00')
+      expect(text).toContain('· Carla → Ana: €13.00')
+    })
+
+    it('shares the same summary in Spanish', async () => {
+      setLocale('es')
+      setup({ flatName: 'Calle Luna' })
+      const text = await sharedText(/compartir resumen/i)
+      expect(text).toContain('🧾 Cuentas de Calle Luna')
+      expect(text).toContain('Ana: +20,00')
+      expect(text).toContain('(le deben)')
+      expect(text).toContain('Pagos pendientes:')
+    })
+
+    it('sits in the balances heading as the same small text button as the other shares', () => {
+      setup({ flatName: 'Calle Luna' })
+      const button = screen.getByRole('button', { name: /share summary/i })
+      // Same presentation as "Share list" in History and "Share rotation" in This week:
+      // a small text button with the share icon, not a large outlined full-width one
+      expect(button.className).toContain('MuiButton-text')
+      expect(button.className).toContain('MuiButton-sizeSmall')
+      expect(button.className).not.toContain('MuiButton-outlined')
+      expect(button.className).not.toContain('MuiButton-fullWidth')
+      const heading = screen.getByRole('heading', { name: 'Balances' })
+      expect(heading.parentElement?.contains(button)).toBe(true)
+    })
+
+    it('is hidden when there are no expenses', () => {
+      setup({ expenses: [] })
+      expect(screen.queryByRole('button', { name: /share summary/i })).toBeNull()
+    })
+
+    it('says everything is settled instead of empty sections', async () => {
+      const own: Expense = { ...dinner, participants: ['m0'] }
+      setup({ expenses: [own], flatName: 'Calle Luna' })
+      const text = await sharedText(/share summary/i)
+      expect(text).toContain('✅ All settled')
+      expect(text).not.toContain('Pending payments')
+    })
+
+    it('keeps mentioning the closing date near a period close', async () => {
+      setup({ flatName: 'Calle Luna', periodCloseDate: '2026-11-01' })
+      const text = await sharedText(/share summary/i)
+      expect(text).toContain('Expenses closing on 1 Nov — Calle Luna')
+      expect(text).toContain('Settle up before 1 Nov!')
+    })
+  })
 })
