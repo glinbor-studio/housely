@@ -1,0 +1,22 @@
+# Generated release notes: Spanish headings, and no ci/docs/chore or
+# dependency pull requests. Hand-written notes in docs/releases/<tag>.md
+# replace these when present (see docs/releases/TEMPLATE.md).
+changelog:
+  exclude:
+    labels:
+      - docs
+      - infra
+      - quality
+      - dependencies
+    authors:
+      - dependabot[bot]
+  categories:
+    - title: Novedades
+      labels:
+        - enhancement
+    - title: Correcciones
+      labels:
+        - bug
+    - title: Otros cambios
+      labels:
+        - '*'
