@@ -118,15 +118,39 @@ jobs:
         env:
           E2E_BASE_URL: https://${{ vars.FIREBASE_PROJECT_PROD }}.web.app
 
+      # User-facing notes in Spanish: how to use Housely and what to download,
+      # plus the hand-written notes in docs/releases/v<version>.md when present
+      # (see TEMPLATE.md there). Without that file, GitHub appends notes
+      # generated from PR titles, with the Spanish headings and the
+      # ci/docs/chore exclusions of .github/release.yml.
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "v${TAG_VERSION}" \
-            --target "${GITHUB_SHA}" \
-            --title "Release ${TAG_VERSION}" \
-            --generate-notes \
-            --notes "[GitHub Action Info](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          set -euo pipefail
+          {
+            echo "## Cómo usar Housely"
+            echo
+            echo "La forma normal es la web instalable: <https://housely-prod.web.app>. Ábrela en el móvil y elige «Añadir a pantalla de inicio»."
+            echo
+            echo "## Descargas"
+            echo
+            echo "- **Android** (alternativa a la web): \`housely-android-v${TAG_VERSION}.apk\`"
+            echo
+          } > release-notes.md
+          if [ -f "docs/releases/v${TAG_VERSION}.md" ]; then
+            cat "docs/releases/v${TAG_VERSION}.md" >> release-notes.md
+            gh release create "v${TAG_VERSION}" \
+              --target "${GITHUB_SHA}" \
+              --title "Housely ${TAG_VERSION}" \
+              --notes-file release-notes.md
+          else
+            gh release create "v${TAG_VERSION}" \
+              --target "${GITHUB_SHA}" \
+              --title "Housely ${TAG_VERSION}" \
+              --generate-notes \
+              --notes-file release-notes.md
+          fi
 
   # The Android app opens the website of production, so it only needs to be rebuilt when the app itself
   # changes, but every release gets one with its own version to keep them together.
