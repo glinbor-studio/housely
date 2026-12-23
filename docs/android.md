@@ -134,9 +134,6 @@ The version code that Android needs is made from the version: `1.2.3` becomes `1
 Every release attaches the signed APK, named `housely-X.Y.Z-release.apk`, to its GitHub Release:
 <https://github.com/Glinbor10/housely/releases/latest>
 
-**In testing:** the signed APK may not open on some phones (nothing happens on tap, with Chrome installed).
-Until the cause is found, the user manual sends people to install the app from Chrome.
-
 The signing key and its passwords live outside the repository, on the owner's computer, and in the
 `ANDROID_*` secrets. The key was replaced on 2026-11-14 before any APK was published.
 

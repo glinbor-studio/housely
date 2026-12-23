@@ -6,6 +6,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Translucent.NoTitleBar">
 
@@ -45,6 +46,16 @@
                     android:scheme="https"
                     android:host="${hostName}" />
             </intent-filter>
+        </activity>
+
+        <!-- Site settings shortcut: LauncherActivity enables or disables this component on launch,
+             so it must be declared here or Android kills the app before Chrome opens -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="@string/default_url" />
         </activity>
     </application>
 </manifest>
