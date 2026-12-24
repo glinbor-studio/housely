@@ -30,7 +30,7 @@
 
 It started with an everyday problem: three housemates, three shared zones (the living room, the kitchen and the bathroom) and the eternal question of **whose turn is it?** Housely answers it. Every week each person gets a zone, the rotation guarantees that over a full cycle everybody cleans everything the same number of times, and everyone sees in real time who has already done their part.
 
-It is built to be used for real, every week, in a real home: it installs on the phone like an app (open it in Chrome and choose "Install"; an Android APK is still in testing), it works without a connection and your housemates do not need an account: they join with a code. Whoever creates the home signs in with Google, so the home can always be found again from a new phone.
+It is built to be used for real, every week, in a real home: it installs on the phone like an app (open it in Chrome and choose "Install", or download the [Android APK](https://github.com/glinbor-studio/housely/releases/latest) from the latest release), it works without a connection and your housemates do not need an account: they join with a code. Whoever creates the home signs in with Google, so the home can always be found again from a new phone.
 
 ## What it does
 
