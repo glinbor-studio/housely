@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
-import { Alert, Avatar, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
 import { AnimatePresence, m } from 'motion/react'
 import { FADE } from '../motion'
 import { MAX_NOTE, validateSettlement, type Settlement } from '../domain/settlements'
 import type { MessageKey } from '../i18n/i18n'
-import { readableOn } from '../domain/color'
 import { formatDay } from '../domain/dates'
 import { weekEndDate } from '../domain/history'
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
@@ -14,6 +13,8 @@ import { ArrowRightIcon, SuitcaseIcon, SwapIcon } from './icons'
 import { WeekCalendar, type PickableCleaning } from './WeekCalendar'
 import { ZoneIcon } from './ZoneIcon'
 import { RADIUS } from '../theme'
+import { PersonAvatar } from './PersonAvatar'
+import { SIZE } from '../theme'
 
 // What the person chose. Who recorded it and which zone it is are added by the screen.
 export type SettleInput = Pick<Settlement, 'kind' | 'tookWeek' | 'tookZone' | 'note'>
@@ -255,18 +256,7 @@ export const SettleForm = ({
                       <ZoneIcon zone={item.zone} color="action" aria-hidden="true" />
                       <Typography sx={{ fontWeight: 700, flexGrow: 1 }}>{item.zone}</Typography>
                       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                        <Avatar
-                          aria-hidden="true"
-                          sx={{
-                            width: 28,
-                            height: 28,
-                            fontSize: 14,
-                            bgcolor: color,
-                            color: readableOn(color),
-                          }}
-                        >
-                          {name.charAt(0).toUpperCase()}
-                        </Avatar>
+                        <PersonAvatar name={name} color={color} size={SIZE.avatarSm} />
                         <Typography variant="body2" aria-hidden="true">
                           {name}
                         </Typography>

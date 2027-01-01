@@ -1,6 +1,6 @@
 import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
-import { BalanceBars, PaymentFlows, Person } from './ExpenseCharts'
+import { BalanceBars, PaymentFlows } from './ExpenseCharts'
 import { ShareButton } from './ShareButton'
 import { useRef, useState, type ReactNode } from 'react'
 import {
@@ -24,6 +24,7 @@ import { EmptyState } from './EmptyState'
 import { ExpenseForm, type ExpenseDraft } from './ExpenseForm'
 import { useLayer, type LayerProps } from './useLayer'
 import { ArrowRightIcon, CheckIcon, EditIcon, ReceiptArrowsIcon, TrashIcon } from './icons'
+import { PersonAvatar } from './PersonAvatar'
 
 interface ExpensesViewProps extends LayerProps {
   expenses: Expense[]
@@ -318,7 +319,7 @@ export const ExpensesView = ({
                       </Box>
                     ) : (
                       // Who paid, in their color: it is told at a glance when going down the list
-                      <Person
+                      <PersonAvatar
                         name={nameOf(expense.paidBy)}
                         color={colorOf(expense.paidBy)}
                         size={SIZE.avatarMd}

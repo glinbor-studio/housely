@@ -1,10 +1,8 @@
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
-import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
+import { MIN_TOUCH_TARGET, RADIUS } from '../theme'
 import { useState } from 'react'
-import { alpha } from '@mui/material/styles'
 import {
   Alert,
-  Avatar,
   Box,
   Button,
   ButtonBase,
@@ -23,7 +21,6 @@ import {
 } from '@mui/material'
 import { m } from 'motion/react'
 import { FADE } from '../motion'
-import { readableOn } from '../domain/color'
 import { findCompletion, type Completion } from '../domain/completions'
 import { formatDay } from '../domain/dates'
 import { weekEndDate } from '../domain/history'
@@ -37,6 +34,10 @@ import { UpcomingWeeks, type UpcomingWeek } from './UpcomingWeeks'
 import { ZoneIcon } from './ZoneIcon'
 import { useLayer, type LayerProps } from './useLayer'
 import { ProgressRing } from './ProgressRing'
+import { CornerIcon, PersonAvatar } from './PersonAvatar'
+
+// The size of the mascot and of the ring beside it in the header card
+const HEADER_MARK = 56
 
 // Up to this many next zones show in the header card; the rest are behind a "+n" that opens them all
 const MAX_NEXT_ZONES_SHOWN = 2
@@ -50,71 +51,42 @@ const RestBadge = ({ label }: { label: string }) => (
     role="img"
     aria-label={label}
     sx={{
-      width: 88,
-      height: 88,
+      width: HEADER_MARK,
+      height: HEADER_MARK,
       flexShrink: 0,
       borderRadius: '50%',
       alignItems: 'center',
       justifyContent: 'center',
-      bgcolor: (theme) => alpha(theme.palette.primary.main, 0.14),
-      color: 'primary.main',
+      bgcolor: 'action.hover',
+      color: 'secondary.main',
     }}
   >
-    <MoonIcon aria-hidden="true" sx={{ fontSize: 36 }} />
-    <Typography variant="caption" aria-hidden="true" sx={{ fontWeight: 800 }}>
-      {label}
-    </Typography>
+    <MoonIcon aria-hidden="true" />
   </Stack>
 )
 
-const MascotBubble = ({ text, onPress }: { text: string; onPress?: () => void }) => (
-  <Box
-    data-testid="mascot-bubble"
-    component={onPress ? 'button' : 'div'}
-    type={onPress ? 'button' : undefined}
-    onClick={onPress}
-    sx={{
-      // A bubble that can be pressed looks like it: a pointer and an arrow after the text
-      ...(onPress
-        ? {
-            cursor: 'pointer',
-            font: 'inherit',
-            textAlign: 'left',
-            color: 'inherit',
-            // The area to press reaches 44 px without making the bubble taller
-            '&::before': { content: '""', position: 'absolute', inset: '-7px -4px' },
-          }
-        : {}),
-      position: 'relative',
-      width: 'fit-content',
-      maxWidth: 260,
-      bgcolor: 'background.paper',
-      color: 'text.primary',
-      border: 1,
-      borderColor: 'divider',
-      borderRadius: `${RADIUS.large}px`,
-      // Room around the text: at 8 x 4 px it sat against the border and read as cramped
-      px: 1.5,
-      py: 1,
-      boxShadow: 1,
-      '&::after': {
-        content: '""',
-        position: 'absolute',
-        bottom: -5,
-        left: '2rem',
-        width: 10,
-        height: 10,
-        bgcolor: 'background.paper',
-        transform: 'rotate(45deg)',
-      },
-    }}
-  >
-    <Typography variant="caption" sx={{ fontWeight: 700, lineHeight: 1.4, display: 'block' }}>
+// What the mascot says, beside it. When it tells of cleanings to settle it can be pressed, and looks like it.
+const MascotLine = ({ text, onPress }: { text: string; onPress?: () => void }) =>
+  onPress ? (
+    <ButtonBase
+      onClick={onPress}
+      sx={{
+        minHeight: MIN_TOUCH_TARGET,
+        justifyContent: 'flex-start',
+        textAlign: 'left',
+        borderRadius: `${RADIUS.small}px`,
+        color: 'secondary.main',
+      }}
+    >
+      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+        {text} ›
+      </Typography>
+    </ButtonBase>
+  ) : (
+    <Typography variant="body2" sx={{ fontWeight: 600 }}>
       {text}
-      {onPress ? ' ›' : ''}
     </Typography>
-  </Box>
-)
+  )
 
 // Whether a zone is done: a green circle with a tick, or an empty ring when it is still to do. Red is not
 // used for "to do": it reads as an error or as a destructive action, and the zone is just waiting. The
@@ -221,103 +193,93 @@ export const ThisWeek = ({
 
   return (
     <Stack spacing={2}>
-      <Card
-        sx={{
-          background: (theme) =>
-            `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.18)}, ${alpha(theme.palette.secondary.main, 0.1)})`,
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-        }}
-      >
+      <Card>
         <CardContent>
-          {mascotBubble ? <MascotBubble text={mascotBubble} onPress={onMascotBubble} /> : null}
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{ alignItems: 'center', mt: mascotBubble ? 1 : 0 }}
-          >
-            <Mascot mood={mood ?? getWeekMood(done, assignments.length)} size={84} />
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <Mascot mood={mood ?? getWeekMood(done, assignments.length)} size={HEADER_MARK} />
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+              {mascotBubble ? <MascotLine text={mascotBubble} onPress={onMascotBubble} /> : null}
+            </Box>
             {resting ? (
               <RestBadge label={t('week.restBadge')} />
             ) : (
-              <ProgressRing done={done} total={assignments.length} size={88} />
+              <ProgressRing done={done} total={assignments.length} size={HEADER_MARK} />
             )}
-            {nextZones.length > 0 ? (
-              <Box
-                sx={{
-                  flexGrow: 1,
-                  minWidth: 0,
-                  pl: 2,
-                  borderLeft: 1,
-                  borderColor: 'divider',
-                }}
-              >
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                  {t(nextZones.length === 1 ? 'week.nextZoneLabel' : 'week.nextZonesLabel')}
-                </Typography>
-                {shownNextZones.map((zone) => (
-                  <Stack key={zone} direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                    <ZoneIcon zone={zone} color="action" sx={{ fontSize: 16 }} />
-                    <Typography variant="body2" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-                      {zone}
-                    </Typography>
-                  </Stack>
-                ))}
-                {hiddenNextZones > 0 ? (
-                  <>
-                    <ButtonBase
-                      aria-label={t('week.nextZonesAll')}
-                      aria-haspopup="dialog"
-                      ref={setMoreAnchor}
-                      aria-expanded={layers.current === NEXT_ZONES_LAYER}
-                      onClick={() => layers.open(NEXT_ZONES_LAYER)}
+          </Stack>
+          {nextZones.length > 0 ? (
+            <Stack
+              direction="row"
+              useFlexGap
+              spacing={1.5}
+              sx={{
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                mt: 2,
+                pt: 1.5,
+                borderTop: 1,
+                borderColor: 'divider',
+              }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                {t(nextZones.length === 1 ? 'week.nextZoneLabel' : 'week.nextZonesLabel')}
+              </Typography>
+              {shownNextZones.map((zone) => (
+                <Stack key={zone} direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+                  <ZoneIcon zone={zone} color="action" sx={{ fontSize: 16 }} />
+                  <Typography variant="body2" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
+                    {zone}
+                  </Typography>
+                </Stack>
+              ))}
+              {hiddenNextZones > 0 ? (
+                <>
+                  <ButtonBase
+                    aria-label={t('week.nextZonesAll')}
+                    aria-haspopup="dialog"
+                    ref={setMoreAnchor}
+                    aria-expanded={layers.current === NEXT_ZONES_LAYER}
+                    onClick={() => layers.open(NEXT_ZONES_LAYER)}
+                    sx={{
+                      // The pill is small, the area to tap is not
+                      minHeight: MIN_TOUCH_TARGET,
+                      my: -1.25,
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <Box
+                      component="span"
                       sx={{
-                        // The pill is small, the area to tap is not
-                        minHeight: MIN_TOUCH_TARGET,
-                        my: -1.25,
-                        justifyContent: 'flex-start',
+                        px: 1,
+                        borderRadius: `${RADIUS.small}px`,
+                        typography: 'caption',
+                        fontWeight: 800,
+                        bgcolor: 'action.selected',
+                        color: 'text.primary',
                       }}
                     >
-                      <Box
-                        component="span"
-                        sx={{
-                          px: 1,
-                          borderRadius: `${RADIUS.small}px`,
-                          typography: 'caption',
-                          fontWeight: 800,
-                          bgcolor: (theme) => alpha(theme.palette.primary.main, 0.16),
-                          color: 'primary.dark',
-                        }}
-                      >
-                        {t('week.nextZonesMore', { n: hiddenNextZones })}
-                      </Box>
-                    </ButtonBase>
-                    <Popover
-                      open={layers.current === NEXT_ZONES_LAYER}
-                      anchorEl={moreAnchor}
-                      onClose={() => layers.close(NEXT_ZONES_LAYER)}
-                      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-                    >
-                      <Stack spacing={1} sx={{ p: 2, maxHeight: '60dvh', overflowY: 'auto' }}>
-                        <Typography variant="subtitle2">{t('week.nextZonesLabel')}</Typography>
-                        {nextZones.map((zone) => (
-                          <Stack
-                            key={zone}
-                            direction="row"
-                            spacing={1}
-                            sx={{ alignItems: 'center' }}
-                          >
-                            <ZoneIcon zone={zone} color="primary" fontSize="small" />
-                            <Typography>{zone}</Typography>
-                          </Stack>
-                        ))}
-                      </Stack>
-                    </Popover>
-                  </>
-                ) : null}
-              </Box>
-            ) : null}
-          </Stack>
+                      {t('week.nextZonesMore', { n: hiddenNextZones })}
+                    </Box>
+                  </ButtonBase>
+                  <Popover
+                    open={layers.current === NEXT_ZONES_LAYER}
+                    anchorEl={moreAnchor}
+                    onClose={() => layers.close(NEXT_ZONES_LAYER)}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                  >
+                    <Stack spacing={1} sx={{ p: 2, maxHeight: '60dvh', overflowY: 'auto' }}>
+                      <Typography variant="subtitle2">{t('week.nextZonesLabel')}</Typography>
+                      {nextZones.map((zone) => (
+                        <Stack key={zone} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                          <ZoneIcon zone={zone} color="primary" fontSize="small" />
+                          <Typography>{zone}</Typography>
+                        </Stack>
+                      ))}
+                    </Stack>
+                  </Popover>
+                </>
+              ) : null}
+            </Stack>
+          ) : null}
         </CardContent>
       </Card>
       {assignments.map(({ zone, member }) => {
@@ -325,21 +287,11 @@ export const ThisWeek = ({
         const isMine = member === currentMember
         return (
           <m.div key={zone} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
-            <Card
-              variant="outlined"
-              sx={{ borderColor: isMine ? 'primary.main' : undefined, borderWidth: isMine ? 2 : 1 }}
-            >
+            {/* Whose it is is said with "(you)" and the button to mark it: no thicker border on top */}
+            <Card>
               <CardContent>
                 <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                  <Avatar
-                    aria-hidden="true"
-                    sx={{
-                      bgcolor: colors[member] ?? UNKNOWN_PERSON_COLOR,
-                      color: readableOn(colors[member] ?? UNKNOWN_PERSON_COLOR),
-                    }}
-                  >
-                    {member.charAt(0).toUpperCase()}
-                  </Avatar>
+                  <PersonAvatar name={member} color={colors[member] ?? UNKNOWN_PERSON_COLOR} />
                   <Box sx={{ flexGrow: 1 }}>
                     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                       <ZoneIcon zone={zone} color="primary" />
@@ -378,29 +330,12 @@ export const ThisWeek = ({
                       }}
                       sx={{ position: 'relative', borderRadius: '50%', flexShrink: 0 }}
                     >
-                      <StatusBadge
-                        done
-                        label={t('week.done', { date: formatDay(completion.doneAt, locale) })}
-                      />
-                      <Box
-                        aria-hidden="true"
-                        sx={{
-                          position: 'absolute',
-                          right: -4,
-                          bottom: -4,
-                          width: SIZE.badge,
-                          height: SIZE.badge,
-                          borderRadius: '50%',
-                          display: 'grid',
-                          placeItems: 'center',
-                          bgcolor: 'background.paper',
-                          border: 1,
-                          borderColor: 'divider',
-                          color: 'text.primary',
-                        }}
-                      >
-                        <EditIcon sx={{ fontSize: 14 }} />
-                      </Box>
+                      <CornerIcon icon={<EditIcon />}>
+                        <StatusBadge
+                          done
+                          label={t('week.done', { date: formatDay(completion.doneAt, locale) })}
+                        />
+                      </CornerIcon>
                     </ButtonBase>
                   ) : (
                     <StatusBadge

@@ -20,7 +20,7 @@ export const ProgressRing = ({ done, total, size = 132 }: ProgressRingProps) => 
   const { t } = useTranslation()
   const fraction = total === 0 ? 0 : Math.min(1, done / total)
   const complete = total > 0 && done >= total
-  const ringColor = complete ? theme.palette.success.main : theme.palette.primary.main
+  const ringColor = complete ? theme.palette.success.main : theme.palette.secondary.main
   return (
     <Box
       role="progressbar"
@@ -57,13 +57,15 @@ export const ProgressRing = ({ done, total, size = 132 }: ProgressRingProps) => 
       </svg>
       <Typography
         component="span"
-        variant="h5"
+        // The number grows with the ring: a small ring in a header, a big one alone
+        variant={size < 96 ? 'subtitle2' : 'h5'}
         sx={{
           position: 'absolute',
           inset: 0,
           display: 'grid',
           placeItems: 'center',
-          fontWeight: 800,
+          fontWeight: 700,
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
         {done}/{total}

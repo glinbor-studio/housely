@@ -1,8 +1,8 @@
-import { Avatar, Box, Button, Stack, Typography } from '@mui/material'
-import { readableOn } from '../domain/color'
+import { Box, Button, Stack, Typography } from '@mui/material'
 import { useTranslation } from '../i18n/useTranslation'
 import { SIZE, RADIUS } from '../theme'
 import { ArrowRightIcon } from './icons'
+import { PersonAvatar } from './PersonAvatar'
 
 // The sentence that says it all, for who cannot see the drawing: it stays in the page but out of sight
 const HIDDEN = {
@@ -17,24 +17,6 @@ const HIDDEN = {
   whiteSpace: 'nowrap',
   border: 0,
 } as const
-
-// A round badge in the color of a person, with their initial
-export const Person = ({
-  name,
-  color,
-  size = SIZE.avatarSm,
-}: {
-  name: string
-  color: string
-  size?: number
-}) => (
-  <Avatar
-    aria-hidden="true"
-    sx={{ width: size, height: size, fontSize: 15, bgcolor: color, color: readableOn(color) }}
-  >
-    {name.charAt(0).toUpperCase()}
-  </Avatar>
-)
 
 interface Someone {
   id: string
@@ -70,7 +52,7 @@ export const BalanceBars = ({ people, net, euros }: BalanceBarsProps) => {
             spacing={1.5}
             sx={{ alignItems: 'center', position: 'relative' }}
           >
-            <Person name={person.name} color={person.color} />
+            <PersonAvatar size={SIZE.avatarSm} name={person.name} color={person.color} />
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               <Typography variant="body2" aria-hidden="true" sx={{ fontWeight: 700 }}>
                 {person.name}
@@ -177,7 +159,7 @@ export const PaymentFlows = ({
           sx={{ py: 1.5, borderTop: index === 0 ? 0 : 1, borderColor: 'divider' }}
         >
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }} aria-hidden="true">
-            <Person
+            <PersonAvatar
               name={nameOf(payment.from)}
               color={colorOf(payment.from)}
               size={SIZE.avatarSm}
@@ -186,7 +168,11 @@ export const PaymentFlows = ({
               {nameOf(payment.from)}
             </Typography>
             <ArrowRightIcon sx={{ color: 'primary.main', flexShrink: 0 }} />
-            <Person name={nameOf(payment.to)} color={colorOf(payment.to)} size={SIZE.avatarSm} />
+            <PersonAvatar
+              name={nameOf(payment.to)}
+              color={colorOf(payment.to)}
+              size={SIZE.avatarSm}
+            />
             <Typography noWrap sx={{ minWidth: 0, fontWeight: 600, flexGrow: 1 }}>
               {nameOf(payment.to)}
             </Typography>

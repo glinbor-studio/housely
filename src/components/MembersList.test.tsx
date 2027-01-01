@@ -67,9 +67,9 @@ const renderList = (props: Partial<Parameters<typeof MembersList>[0]> = {}) => {
 describe('MembersList colors', () => {
   it('shows each person with their own color', () => {
     renderList()
-    const avatars = screen
-      .getAllByTestId('avatar')
-      .map((node) => getComputedStyle(node).backgroundColor)
+    const avatars = [...document.querySelectorAll('[data-person]')].map(
+      (node) => getComputedStyle(node).backgroundColor,
+    )
     expect(avatars).toEqual([
       'rgb(25, 118, 210)',
       'rgb(56, 142, 60)',

@@ -2,8 +2,6 @@ import { MIN_TOUCH_TARGET, SIZE } from '../theme'
 import { useState } from 'react'
 import {
   Alert,
-  Avatar,
-  Box,
   Button,
   ButtonBase,
   Card,
@@ -22,10 +20,10 @@ import {
 } from '@mui/material'
 import { m } from 'motion/react'
 import { FADE } from '../motion'
-import { readableOn } from '../domain/color'
 import { useTranslation } from '../i18n/useTranslation'
 import { ColorPicker } from './ColorPicker'
 import { CheckIcon, GoogleIcon, GoogleWarningIcon, MoreIcon, PaletteIcon } from './icons'
+import { CornerIcon, PersonAvatar } from './PersonAvatar'
 
 interface Person {
   id: string
@@ -90,18 +88,7 @@ export const MembersList = ({
         {members.map((member) => {
           const isMe = member.id === currentMemberId
           const avatar = (
-            <Avatar
-              aria-hidden="true"
-              data-testid="avatar"
-              sx={{
-                width: SIZE.avatarLg,
-                height: SIZE.avatarLg,
-                bgcolor: member.color,
-                color: readableOn(member.color),
-              }}
-            >
-              {member.name.charAt(0).toUpperCase()}
-            </Avatar>
+            <PersonAvatar name={member.name} color={member.color} size={SIZE.avatarLg} />
           )
           return (
             <m.li
@@ -121,26 +108,7 @@ export const MembersList = ({
                           onClick={() => setPickingColor(!pickingColor)}
                           sx={{ position: 'relative', borderRadius: '50%', flexShrink: 0 }}
                         >
-                          {avatar}
-                          <Box
-                            aria-hidden="true"
-                            sx={{
-                              position: 'absolute',
-                              right: -4,
-                              bottom: -4,
-                              width: SIZE.badge,
-                              height: SIZE.badge,
-                              borderRadius: '50%',
-                              display: 'grid',
-                              placeItems: 'center',
-                              bgcolor: 'background.paper',
-                              border: 1,
-                              borderColor: 'divider',
-                              color: 'text.primary',
-                            }}
-                          >
-                            <PaletteIcon sx={{ fontSize: 14 }} />
-                          </Box>
+                          <CornerIcon icon={<PaletteIcon />}>{avatar}</CornerIcon>
                         </ButtonBase>
                       ) : (
                         avatar

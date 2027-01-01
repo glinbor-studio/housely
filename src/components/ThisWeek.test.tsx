@@ -58,14 +58,14 @@ describe('ThisWeek', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Bathroom' })).toBeTruthy()
   })
 
-  it('gives the text of the mascot bubble room to breathe', () => {
-    renderWeek({ mascotBubble: 'Settle your debts!' })
-    const style = getComputedStyle(screen.getByTestId('mascot-bubble'))
-    // The text used to sit 8 px from the sides and 4 px from the top: too tight to read comfortably
-    expect(style.paddingLeft).toBe('12px')
-    expect(style.paddingRight).toBe('12px')
-    expect(style.paddingTop).toBe('8px')
-    expect(style.paddingBottom).toBe('8px')
+  it('keeps the header compact: a small mascot with its line beside it, not in a speech bubble', () => {
+    const { container } = renderWeek({ mascotBubble: 'Settle your debts!' })
+    expect(screen.queryByTestId('mascot-bubble')).toBeNull()
+    expect(screen.getByText('Settle your debts!')).toBeTruthy()
+    const mascot = container.querySelector('svg[viewBox="0 0 200 200"]') as SVGElement
+    expect(Number(mascot.getAttribute('width'))).toBeLessThanOrEqual(56)
+    const ring = screen.getByRole('progressbar')
+    expect(getComputedStyle(ring).width).toBe('56px')
   })
 
   it('shows what the mascot says in a bubble, and nothing when it says nothing', () => {
