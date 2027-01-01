@@ -19,7 +19,14 @@ const completions = [
 ]
 
 const setup = (list = completions) =>
-  render(<MonthCalendar completions={list} people={people} today="2026-10-20" />)
+  render(
+    <MonthCalendar
+      completions={list}
+      people={people}
+      today="2026-10-20"
+      rotationStart="2026-10-14"
+    />,
+  )
 
 describe('MonthCalendar', () => {
   it('opens on the month of today', () => {
@@ -53,8 +60,8 @@ describe('MonthCalendar', () => {
     // Oct 14–20 is the current rotation week: shaded
     expect(shaded(/october 14$/i)).toBe(true)
     expect(shaded(/october 20$/i)).toBe(true)
-    // Oct 21 starts a new rotation week: alternating tint (still shaded, but a different shade)
-    expect(shaded(/october 21$/i)).toBe(true)
+    // Oct 21 starts the next rotation week: only the week of today is shaded
+    expect(shaded(/october 21$/i)).toBe(false)
   })
 
   it('does not say that nothing was cleaned on a day that has not come yet', async () => {

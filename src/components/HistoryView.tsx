@@ -105,9 +105,8 @@ const HistoryList = ({
   const day = (iso: string) => formatDay(iso, locale)
   const [shown, setShown] = useState(WEEKS_SHOWN)
 
-  return weeks.length === 0 ? (
-    <EmptyState text={t('history.empty')} />
-  ) : (
+  // HistoryView already shows the empty state when there are no weeks
+  return (
     <Stack spacing={3}>
       <Stack spacing={1}>
         <Typography variant="h6" component="h2">
@@ -691,7 +690,6 @@ export const HistoryView = ({
               )}
               today={today}
               rotationStart={weekStart(0)}
-              currentWeekOnly
             />
             {settle ? (
               <SettleSection

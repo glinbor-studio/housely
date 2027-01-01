@@ -39,3 +39,12 @@ export const isWithinDays = (today: string, target: string, warningDays: number)
   const diffDays = (targetMs - todayMs) / (1000 * 60 * 60 * 24)
   return diffDays >= 0 && diffDays <= warningDays
 }
+
+// Whether a string is a real calendar date written as YYYY-MM-DD (no 31 February)
+export const isValidIsoDate = (value: string): boolean => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+  const [year, month, day] = match.slice(1).map(Number)
+  const date = new Date(year, month - 1, day)
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+}

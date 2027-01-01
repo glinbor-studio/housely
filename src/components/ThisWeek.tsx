@@ -37,7 +37,6 @@ import { ZoneIcon } from './ZoneIcon'
 import { useLayer, type LayerProps } from './useLayer'
 import { ProgressRing } from './ProgressRing'
 
-// A short line from Housy, in a bubble above it. The tail is a rotated square of the same color.
 // Up to this many next zones show in the header card; the rest are behind a "+n" that opens them all
 const MAX_NEXT_ZONES_SHOWN = 2
 const NEXT_ZONES_LAYER = 'next-zones'

@@ -1,3 +1,4 @@
+import { isValidIsoDate } from './dates'
 // How a zone that nobody cleaned in its week is settled. The group decides, and the way it was
 // settled stays visible so nothing is hidden.
 export type SettlementKind = 'late' | 'covered' | 'away' | 'madeUp'
@@ -23,14 +24,6 @@ export const MAX_NOTE = 140
 
 // One per zone and week, with the same identifier as a completion
 export const settlementId = (weekIndex: number, zone: string): string => `${weekIndex}_${zone}`
-
-const isValidIsoDate = (value: string): boolean => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match) return false
-  const [year, month, day] = match.slice(1).map(Number)
-  const date = new Date(year, month - 1, day)
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
-}
 
 // Error codes, never user-facing text, so the screen can translate them.
 export const validateSettlement = (settlement: Settlement, assignedTo: string): string[] => {
