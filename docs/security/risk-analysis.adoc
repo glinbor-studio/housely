@@ -8,7 +8,7 @@
 * For the people who sign in with Google (the owner, and any flatmate who links an account): the Google account identifier and email, which Firebase Auth keeps. The app does not copy the email into its data; it only stores whether a member has Google linked.
 * Cleaning dates and settlements linked to each member.
 * Expenses and payments between members: a short description, an amount and the people involved. No bank or card data is processed: the app records who owes whom and never moves money.
-No special-category data or location is processed. The Tricount link is a URL; the Tricount service is not accessed.
+No special-category data or location is processed. The app does not access any expenses service: the expenses are stored in Firestore like the rest of the home.
 
 == Principles applied
 * *Minimization:* only name, color and activity; no phone, and no email beyond what Google sign-in itself provides to Firebase Auth.

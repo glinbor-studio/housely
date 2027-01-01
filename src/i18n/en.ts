@@ -131,7 +131,7 @@ export const en = {
   'people.makeOwner': 'Make owner of the home',
   'people.makeOwnerTitle': 'Make {name} the owner?',
   'people.makeOwnerConfirm':
-    '{name} will manage the home: rename it, edit people and zones, change the Tricount link and free names. You will stop being able to do it, and only {name} could give it back.',
+    '{name} will manage the home: rename it, edit people and zones, and free names. You will stop being able to do it, and only {name} could give it back.',
   'people.makeOwnerYes': 'Yes, make owner',
   'people.needsGoogle':
     '{name} must link a Google account in Settings before becoming the owner. Otherwise, if they lost their phone, nobody could manage the home.',
@@ -371,7 +371,6 @@ export const en = {
   'rotation.limitReached':
     'This home has reached the limit of 20 people ever added, so nobody else can be added.',
 
-  // Tricount
   'expenses.title': 'Expenses',
   'expenses.hero.empty': 'Nothing to split yet',
   'expenses.hero.owed': 'You are owed',
@@ -414,15 +413,6 @@ export const en = {
   'expenses.error.date-invalid': 'Choose the date.',
   'expenses.error.payment-one-person': 'A payment goes to one person.',
   'expenses.error.payment-to-self': 'Nobody pays themselves.',
-  'tricount.open': 'Open Tricount',
-  'tricount.opensApp': 'Opens the Tricount app',
-  'tricount.edit': 'Edit Tricount link',
-  'tricount.add': 'Add Tricount link',
-  'tricount.label': 'Tricount link',
-  'tricount.help': 'Leave it empty to remove the link.',
-  'tricount.not-https': 'The link must start with https://',
-  'tricount.not-tricount': 'Only links on tricount.com are allowed.',
-  'tricount.too-long': 'The link is too long (300 characters at most).',
 
   // WhatsApp share
   'whatsapp.shame.share': 'Share list',

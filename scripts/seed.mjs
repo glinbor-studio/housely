@@ -16,7 +16,7 @@
  * Flats:
  *   Piso Calle Mayor  3 people, 3 zones, 5 weeks of history: own and other debts, a zone not at the flat,
  *                     a zone made up with a cleaning of a flatmate, a week in progress, 8 expenses and a
- *                     payment, the Tricount link. Ben has no Google (cannot be made owner), Carla has.
+ *                     payment. Ben has no Google (cannot be made owner), Carla has.
  *   Casa de la playa  2 people, 5 zones: a person has 3 zones next week ("+1" in the week). Lucía has not
  *                     joined: join with the code PLAYA1 to try the joining of a flat.
  *   Piso grande       5 people, 3 zones: two people rest each week. Marta is the owner and Guille a plain
@@ -143,7 +143,6 @@ const seedFlat = async ({
   zones,
   members,
   ownerIndex,
-  tricountUrl,
   nextCloseDate,
   lastClosedAt,
 }) => {
@@ -155,7 +154,6 @@ const seedFlat = async ({
     inviteCode: sv(code),
     ownerUid: sv(owner.uid),
     createdAt: tv(),
-    ...(tricountUrl ? { tricountUrl: sv(tricountUrl) } : {}),
     periodClose: mv({
       nextCloseDate: sv(nextCloseDate),
       intervalMonths: iv(6),
@@ -280,7 +278,6 @@ console.log('Creating "Piso Calle Mayor"...')
     zones,
     members,
     ownerIndex: 0,
-    tricountUrl: 'https://tricount.com/tdemo-calle-mayor',
     nextCloseDate: addDays(today, 150),
   })
 
@@ -470,6 +467,6 @@ Things to look at:
               he has 3 zones next week ("+1"). Carla has a zone taken from Ben (chip and week it makes up).
   - History:  debts of his own (Settle) and of others, a zone "not at the flat", a zone made up, the calendar
               with weeks that start on the day the flat started (not on Monday).
-  - Expenses: 9 rows ("Show more"), who owes whom, a payment, the Tricount link; "Piso grande" has the banner.
+  - Expenses: 9 rows ("Show more"), who owes whom, a payment; "Piso grande" has the banner.
   - People:   the menu of Ben (no Google: cannot be made owner) and Carla (can); the Google chips.
 `)

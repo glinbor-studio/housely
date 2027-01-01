@@ -57,9 +57,8 @@ test('the owner finds the flat again from a new phone with Google', async ({
   await second.getByRole('button', { name }).click()
   await expect(second.getByRole('heading', { name })).toBeVisible()
   await expect(second.getByText(/Ana \(you\)/).first()).toBeVisible()
-  // It is the owner: they can manage the people and the Tricount link
-  await openTab(second, 'Expenses')
-  await expect(second.getByRole('button', { name: /add tricount link/i })).toBeVisible()
+  // It is the owner: they can rename the home
+  await expect(second.getByRole('button', { name: /rename home/i })).toBeVisible()
   await newPhone.close()
 })
 
@@ -109,8 +108,7 @@ test('a housemate saves their access with Google and finds the flat from a new p
   await fresh.getByRole('button', { name }).click()
   await expect(fresh.getByText(/Ben \(you\)/).first()).toBeVisible()
   // A housemate is not the owner
-  await openTab(fresh, 'Expenses')
-  await expect(fresh.getByRole('button', { name: /add tricount link/i })).toHaveCount(0)
+  await expect(fresh.getByRole('button', { name: /rename home/i })).toHaveCount(0)
 
   await first.close()
   await second.close()

@@ -7,7 +7,7 @@
 [cols="2,3,3",options="header"]
 |===
 | Level | What it verifies | Command and file
-| Domain unit tests | Rotation and layouts, fairness, completions, settlements and takeovers, history and calendar, expenses and money, mascot mood, flat validation, Tricount link | `npm test`, `src/domain/*.test.ts`
+| Domain unit tests | Rotation and layouts, fairness, completions, settlements and takeovers, history and calendar, expenses and money, mascot mood, flat validation | `npm test`, `src/domain/*.test.ts`
 | Components and hooks | Forms, screens and stores with Testing Library, including i18n, navigation and the back button | `npm test`, `src/components/*.test.tsx`, `src/hooks/*.test.*`, `src/i18n/*.test.ts`
 | Architecture | Layers do not depend on each other and there are no cycles | `npm test`, `src/architecture.test.ts` (ArchUnitTS)
 | Firestore rules | Who can read and write what, using the emulator | `npm run test:rules`, `firebase/firestore/rules.test.ts`
@@ -36,7 +36,7 @@ Thresholds: logic layers with a minimum of 90% of lines, functions and statement
 | FR-17 | Delete a home | `logOut.test.ts`, `SettingsView.test.tsx`, rules (deleting a home), e2e `delete.spec.ts`
 | FR-18 | Sharing | `ShareButton.test.tsx`, `InviteCode.test.tsx`
 | FR-19 | Android app | `assetlinks.test.ts`, `manifest.test.ts`
-| FR-09 | Tricount link | `tricount.test.ts`, `TricountLink.test.tsx`, rules (tricount link), e2e (http rejected, https opens in a new tab)
+| FR-09 | Tricount link (removed) | rules (tricount link): flats that still have one can be updated
 | FR-10 | Real-time state | `flatRepository.emulator.test.ts` (subscriptions), e2e (sync in both directions)
 | FR-11 | Recover access (release a member) | Rules (releasing a flatmate), `flatRepository.emulator.test.ts` (releaseMember), `MembersList.test.tsx`, e2e (release and join again)
 | NFR-01 | Installable PWA on Android and iOS | `manifest.test.ts`, `icons.test.mjs`, `installHint.test.ts`, `InstallHint.test.tsx`, e2e `mobile.spec.ts`

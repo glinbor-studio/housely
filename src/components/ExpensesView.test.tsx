@@ -50,7 +50,6 @@ const setup = (overrides: Partial<Parameters<typeof ExpensesView>[0]> = {}) => {
       today="2026-10-28"
       busy={false}
       error={null}
-      footer={<p>Tricount footer</p>}
       {...handlers}
       {...overrides}
     />,
@@ -259,11 +258,6 @@ describe('ExpensesView', () => {
     await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
     expect(screen.getByLabelText(/what was it for/i)).toBeTruthy()
     expect(screen.getByText('Could not save')).toBeTruthy()
-  })
-
-  it('shows the footer with the link to Tricount at the bottom', () => {
-    setup()
-    expect(screen.getByText('Tricount footer')).toBeTruthy()
   })
 
   describe('sharing the balances summary', () => {

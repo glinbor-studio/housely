@@ -22,7 +22,6 @@ import { EditIcon } from '../components/icons'
 import type { ExpenseDraft } from '../components/ExpenseForm'
 import { createNavigationStore } from '../hooks/navigationStore'
 import { useOnline } from '../hooks/useOnline'
-import { TricountLink } from '../components/TricountLink'
 import { findCompletion, toIsoDate, type Completion } from '../domain/completions'
 import { addMonths, formatDay, isWithinDays } from '../domain/dates'
 import {
@@ -61,7 +60,6 @@ import {
   saveRotation,
   saveSettlement,
   setMemberColor,
-  setTricountUrl,
   closePeriod,
   subscribeCompletions,
   subscribeFlat,
@@ -192,7 +190,6 @@ export const FlatScreen = ({
     [],
   )
   const save = useAction()
-  const tricount = useAction()
   const release = useAction()
   const rotation = useAction()
   const color = useAction()
@@ -355,8 +352,6 @@ export const FlatScreen = ({
         isOwner={flat.value.ownerUid === uid}
         now={now}
         saveError={save.error}
-        tricountBusy={tricount.busy}
-        tricountError={tricount.error}
         releaseBusy={release.busy}
         releaseError={release.error}
         renameBusy={renaming.busy}
@@ -386,7 +381,6 @@ export const FlatScreen = ({
         rotationBusy={rotation.busy}
         rotationError={rotation.error}
         onSaveRotation={(plan) => rotation.run(() => saveRotation(db, flatId, plan))}
-        onSaveTricount={(url) => tricount.run(() => setTricountUrl(db, flatId, url))}
         onSave={(record) => save.run(() => saveCompletion(db, flatId, record))}
         onUndoDone={(weekIndex, zone) =>
           save.run(() => deleteCompletion(db, flatId, weekIndex, zone))
@@ -458,8 +452,6 @@ interface FlatContentProps {
   isOwner: boolean
   now: Date
   saveError: string | null
-  tricountBusy: boolean
-  tricountError: string | null
   releaseBusy: boolean
   releaseError: string | null
   renameBusy: boolean
@@ -480,7 +472,6 @@ interface FlatContentProps {
   rotationBusy: boolean
   rotationError: string | null
   onSaveRotation: (plan: RotationPlan) => Promise<boolean>
-  onSaveTricount: (url: string | null) => void
   onSave: (record: CompletionRecord) => Promise<boolean>
   onUndoDone: (weekIndex: number, zone: string) => Promise<boolean>
   onRelease: (memberId: string) => void
@@ -512,8 +503,6 @@ const FlatContent = ({
   isOwner,
   now,
   saveError,
-  tricountBusy,
-  tricountError,
   releaseBusy,
   releaseError,
   renameBusy,
@@ -533,7 +522,6 @@ const FlatContent = ({
   rotationBusy,
   rotationError,
   onSaveRotation,
-  onSaveTricount,
   onSave,
   onUndoDone,
   onRelease,
@@ -991,15 +979,6 @@ const FlatContent = ({
                 onOpenLayer={openLayer}
                 onCloseLayer={closeLayer}
                 onBackLayer={backLayer}
-                footer={
-                  <TricountLink
-                    url={flat.tricountUrl}
-                    canEdit={isOwner}
-                    busy={tricountBusy}
-                    error={tricountError}
-                    onSave={onSaveTricount}
-                  />
-                }
               />
             ) : tab === 'members' && isOwner && editing ? (
               <RotationEditor

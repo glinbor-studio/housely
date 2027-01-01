@@ -67,6 +67,7 @@ service cloud.firestore {
         // The zones in force until a new rotation layout starts: still valid to mark as done
         && (!('previousZones' in data) || (data.previousZones is list && data.previousZones.size() <= 20))
         && isShortText(data.inviteCode, 12)
+        // The app no longer writes the Tricount link; it stays valid so the flats that still have one can be updated
         && (!('tricountUrl' in data) || (data.tricountUrl is string && data.tricountUrl.size() <= 300 && data.tricountUrl.matches('^https://([a-z0-9-]+\\.)*tricount\\.com(/.*)?$')))
         && (!('periodClose' in data) || isValidPeriodClose(data.periodClose));
     }

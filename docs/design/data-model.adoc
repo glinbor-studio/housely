@@ -7,7 +7,7 @@ The zone assignment is *not stored*: it is computed with `member = members[(week
 [source]
 ----
 flats/{flatId}
-  name, startDate, zones[], previousZones[] (optional), tricountUrl (optional, https on tricount.com only),
+  name, startDate, zones[], previousZones[] (optional), tricountUrl (optional, https on tricount.com only; no longer written by the app, still accepted by the rules for the flats that have it),
   inviteCode, ownerUid, createdAt, periodClose (optional), deleting (optional, only true)
 flats/{flatId}/members/m{order}
   name, color (from a fixed palette), uid (identity that claimed it, or null), active, order (position in the rotation),

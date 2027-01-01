@@ -53,7 +53,6 @@ export interface FlatRecord {
   previousZones?: string[]
   inviteCode: string
   ownerUid: string
-  tricountUrl?: string
   periodClose?: PeriodClose
   // The owner is deleting the flat: it is being emptied and may be left half way
   deleting?: boolean
@@ -448,9 +447,6 @@ export const deleteCompletion = (
   weekIndex: number,
   zone: string,
 ): Promise<void> => deleteDoc(completionRef(db, flatId, weekIndex, zone))
-
-export const setTricountUrl = (db: Firestore, flatId: string, url: string | null): Promise<void> =>
-  updateDoc(flatRef(db, flatId), { tricountUrl: url === null ? deleteField() : url })
 
 export const subscribeLayouts = (
   db: Firestore,

@@ -79,21 +79,6 @@ test('a flat is created, remembered, joined from a second phone and kept in sync
   expect(problems.filter((text) => !isBenignNetworkNoise(text))).toEqual([])
 })
 
-test('the owner adds the Tricount link and housemates can open it', async ({ page }) => {
-  await createFlat(page, uniqueName())
-  await openTab(page, 'Expenses')
-  await page.getByRole('button', { name: /add tricount link/i }).click()
-  await page.getByLabel('Tricount link', { exact: true }).fill('http://tricount.com/abc')
-  await page.getByRole('button', { name: /^save$/i }).click()
-  await expect(page.getByText(/must start with https/i)).toBeVisible()
-
-  await page.getByLabel('Tricount link', { exact: true }).fill('https://tricount.com/tE2E')
-  await page.getByRole('button', { name: /^save$/i }).click()
-  const link = page.getByRole('link', { name: /open tricount/i })
-  await expect(link).toHaveAttribute('href', 'https://tricount.com/tE2E')
-  await expect(link).toHaveAttribute('target', '_blank')
-})
-
 test('a made-up invite code is rejected with a clear message', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /join a home/i }).click()

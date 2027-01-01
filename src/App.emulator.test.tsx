@@ -66,7 +66,7 @@ const renderApp = async () => {
 }
 
 describe('App', () => {
-  it('creates a flat after signing in with Google, shows this week and the Tricount link', async () => {
+  it('creates a flat after signing in with Google and shows this week', async () => {
     await renderApp()
 
     await userEvent.click(
@@ -108,13 +108,6 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: /^people$/i }))
     expect(screen.getByText(/invite code/i)).toBeTruthy()
 
-    // The link to Tricount is at the bottom of the expenses
-    await userEvent.click(screen.getByRole('button', { name: /^expenses/i }))
-    await userEvent.click(screen.getByRole('button', { name: /add tricount link/i }))
-    await userEvent.type(screen.getByLabelText('Tricount link'), 'https://tricount.com/tINTEG')
-    await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
-    const link = await screen.findByRole('link', { name: /open tricount/i }, { timeout: 15000 })
-    expect(link.getAttribute('href')).toBe('https://tricount.com/tINTEG')
     await userEvent.click(screen.getByRole('button', { name: /^people$/i }))
 
     // The owner adds a person: it applies from next week, and the new person waits to join

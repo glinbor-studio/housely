@@ -132,7 +132,7 @@ export const es: Record<keyof typeof en, string> = {
   'people.makeOwner': 'Hacer dueño del hogar',
   'people.makeOwnerTitle': '¿Hacer dueño a {name}?',
   'people.makeOwnerConfirm':
-    '{name} podrá administrar el hogar: renombrarlo, editar personas y zonas, cambiar el enlace de Tricount y liberar nombres. Tú dejarás de poder hacerlo, y solo {name} podría devolvértelo.',
+    '{name} podrá administrar el hogar: renombrarlo, editar personas y zonas, y liberar nombres. Tú dejarás de poder hacerlo, y solo {name} podría devolvértelo.',
   'people.makeOwnerYes': 'Sí, hacerlo dueño',
   'people.needsGoogle':
     '{name} debe vincular su cuenta de Google en Ajustes antes de poder ser dueño. Si no, al perder su móvil nadie podría administrar el hogar.',
@@ -377,7 +377,6 @@ export const es: Record<keyof typeof en, string> = {
   'rotation.limitReached':
     'Este hogar ha llegado al límite de 20 personas añadidas en total, así que no se puede añadir a nadie más.',
 
-  // Tricount
   'expenses.title': 'Gastos',
   'expenses.hero.empty': 'Aún no hay nada que repartir',
   'expenses.hero.owed': 'Te deben',
@@ -420,15 +419,6 @@ export const es: Record<keyof typeof en, string> = {
   'expenses.error.date-invalid': 'Elige la fecha.',
   'expenses.error.payment-one-person': 'Un pago va a una sola persona.',
   'expenses.error.payment-to-self': 'Nadie se paga a sí mismo.',
-  'tricount.open': 'Abrir Tricount',
-  'tricount.opensApp': 'Se abre la app de Tricount',
-  'tricount.edit': 'Editar enlace de Tricount',
-  'tricount.add': 'Añadir enlace de Tricount',
-  'tricount.label': 'Enlace de Tricount',
-  'tricount.help': 'Déjalo vacío para quitar el enlace.',
-  'tricount.not-https': 'El enlace debe empezar por https://',
-  'tricount.not-tricount': 'Solo se permiten enlaces de tricount.com.',
-  'tricount.too-long': 'El enlace es demasiado largo (300 caracteres como máximo).',
 
   // Flat screen
   // WhatsApp share

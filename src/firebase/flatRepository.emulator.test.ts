@@ -47,7 +47,6 @@ import {
   saveRotation,
   saveSettlement,
   setMemberColor,
-  setTricountUrl,
   subscribeCompletions,
   subscribeExpenses,
   subscribeFlat,
@@ -447,31 +446,6 @@ describe('subscribeMembers', () => {
   })
 })
 
-describe('setTricountUrl', () => {
-  it('lets the owner set and clear the Tricount link', async () => {
-    const { flatId } = await create()
-    await assertSucceeds(setTricountUrl(db(OWNER), flatId, 'https://tricount.com/abc'))
-    const withLink = await waitFor<FlatRecord | null>(
-      (callback) => subscribeFlat(db(OWNER), flatId, callback, () => {}),
-      (value) => value?.tricountUrl !== undefined,
-    )
-    expect(withLink?.tricountUrl).toBe('https://tricount.com/abc')
-
-    await assertSucceeds(setTricountUrl(db(OWNER), flatId, null))
-    const cleared = await waitFor<FlatRecord | null>(
-      (callback) => subscribeFlat(db(OWNER), flatId, callback, () => {}),
-      (value) => value !== null && value.tricountUrl === undefined,
-    )
-    expect(cleared?.tricountUrl).toBeUndefined()
-  })
-
-  it('rejects non-owners and links that are not https', async () => {
-    const { flatId } = await create()
-    await assertFails(setTricountUrl(db(STRANGER), flatId, 'https://tricount.com/abc'))
-    await assertFails(setTricountUrl(db(OWNER), flatId, 'http://tricount.com/abc'))
-  })
-})
-
 describe('saveRotation', () => {
   // Edits the rotation of a flat created with Ana, Ben and Carl: Dani joins and Ben leaves
   const edit = async (flatId: string, currentWeek = 2) => {
@@ -705,8 +679,8 @@ describe('handOverFlat', () => {
     )
     expect(flat?.ownerUid).toBe(Housemate)
     // The new owner can now manage the flat, the old one cannot
-    await assertSucceeds(setTricountUrl(db(Housemate), flatId, 'https://tricount.com/abc'))
-    await assertFails(setTricountUrl(db(OWNER), flatId, 'https://tricount.com/def'))
+    await assertSucceeds(updateDoc(doc(db(Housemate), 'flats', flatId), { name: 'New owner' }))
+    await assertFails(updateDoc(doc(db(OWNER), 'flats', flatId), { name: 'Old owner' }))
     // The old owner is still inside
     await assertSucceeds(listMembers(db(OWNER), flatId))
   })

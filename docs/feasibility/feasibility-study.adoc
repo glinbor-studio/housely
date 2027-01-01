@@ -8,7 +8,7 @@ Three flatmates want to organize the cleaning of the living room, kitchen and ba
 == Scope
 *Included:* create a flat (members, zones, start date), join with a code, see what is due this week, mark as done with a date, history, Tricount link, use on Android and iOS.
 
-*Out of scope (for now):* real Tricount integration (it has no public API), own expense management, Google account login.
+*Out of scope (for now):* real Tricount integration (it has no public API). Own expense management and Google sign-in were added later.
 
 NOTE: This study records the scope at the start of the project. Own expense management and Google sign-in were added later: see the link:../analysis/requirements-catalog.adoc[requirements catalog] for what is implemented today.
 

@@ -2,7 +2,7 @@ import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
 import { BalanceBars, PaymentFlows } from './ExpenseCharts'
 import { ShareButton } from './ShareButton'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import {
   Alert,
   Box,
@@ -34,8 +34,6 @@ interface ExpensesViewProps extends LayerProps {
   today: string
   busy: boolean
   error: string | null
-  // Below everything and small: the link to Tricount, for the people who still use it
-  footer: ReactNode
   // When set, the shared summary mentions the closing date of the period
   periodCloseDate?: string
   flatName?: string
@@ -52,7 +50,7 @@ type Mode = { kind: 'list' } | { kind: 'adding' } | { kind: 'editing'; expense: 
 const MAX_EXPENSES_SHOWN = 4
 
 // The expenses of the flat. The first thing is where the person stands; then who owes whom, the payments
-// that settle it, and every expense. Tricount is only a small link at the very bottom.
+// that settle it, and every expense.
 export const ExpensesView = ({
   expenses,
   people,
@@ -60,7 +58,6 @@ export const ExpensesView = ({
   today,
   busy,
   error,
-  footer,
   periodCloseDate,
   flatName,
   onAdd,
@@ -369,7 +366,6 @@ export const ExpensesView = ({
       {error && mode.kind === 'list' ? <Alert severity="error">{error}</Alert> : null}
 
       <Divider />
-      <Box>{footer}</Box>
     </Stack>
   )
 }

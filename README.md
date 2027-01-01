@@ -39,7 +39,7 @@ It is built to be used for real, every week, in a real home: it installs on the 
 - **Tick it and see it live.** Mark a zone as done (the date is today, and you can correct it or undo it). Everybody sees it instantly, with a progress ring for the week and Housy the mascot reacting to how the week goes.
 - **Five sections.** Week, History, People, Expenses and Settings. The History tab shows a month calendar of who cleaned what, week by week, and a badge when you have cleanings to settle.
 - **Cleanings nobody did get settled.** Done late, covered by a housemate, "I was not at home", or made up by taking a later cleaning of somebody else. Everybody can see how each one was settled.
-- **Shared expenses.** Add expenses and payments, split them equally or between some people, see the balances and who pays whom to settle up. The owner can set a period after which the expenses reset, and share a summary on WhatsApp. A [Tricount](https://tricount.com) link is still available as a shortcut.
+- **Shared expenses.** Add expenses and payments, split them equally or between some people, see the balances and who pays whom to settle up. The owner can set a period after which the expenses reset, and share a summary on WhatsApp.
 - **Works offline.** Open the home and mark things in the lift with no signal; it syncs when the connection comes back.
 - **Several homes, one account.** Keep more than one home on the device and switch between them. Sign in with Google and your homes come back on any phone.
 - **Lost phone? No problem.** With Google your homes come back. Without it, the owner can release a housemate so they rejoin from a new phone, keeping what they already cleaned. A housemate who signs in to an existing Google account brings their homes along.
