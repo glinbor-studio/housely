@@ -21,11 +21,15 @@ describe('InviteCode', () => {
     expect(screen.getByText('LDKSG9').tagName).toBe('STRONG')
   })
 
-  it('shows the code large in a card of its own, not as loose spaced letters in a sentence', () => {
+  it('shows the code large on a surface of its own, with its two buttons beside it', () => {
     render(<InviteCode code="LDKSG9" appUrl="https://housely-prod.web.app" />)
     const code = screen.getByText('LDKSG9')
-    expect(code.closest('.MuiCard-root')).toBeTruthy()
+    const surface = code.closest('[data-invite-code]') as HTMLElement
+    expect(surface).toBeTruthy()
     expect(code.className).toContain('MuiTypography-h4')
+    // Two round buttons with a symbol, named for who cannot see it
+    expect(surface.querySelectorAll('button')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Copy code' }).textContent).toBe('')
   })
 
   it('copies the code alone, and says it was copied', async () => {
