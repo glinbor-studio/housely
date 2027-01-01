@@ -93,7 +93,7 @@ export const BalanceBars = ({ people, net, euros }: BalanceBarsProps) => {
             <Typography
               aria-hidden="true"
               sx={{
-                fontWeight: 800,
+                fontWeight: 700,
                 minWidth: 88,
                 textAlign: 'right',
                 // The text uses a deeper green on light and a lighter one on dark: success.main alone
@@ -176,7 +176,7 @@ export const PaymentFlows = ({
             <Typography noWrap sx={{ minWidth: 0, fontWeight: 600, flexGrow: 1 }}>
               {nameOf(payment.to)}
             </Typography>
-            <Typography sx={{ fontWeight: 800, flexShrink: 0 }}>
+            <Typography sx={{ fontWeight: 700, flexShrink: 0 }}>
               {euros(payment.amountCents)}
             </Typography>
           </Stack>

@@ -23,7 +23,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import { EmptyState } from './EmptyState'
 import { ExpenseForm, type ExpenseDraft } from './ExpenseForm'
 import { useLayer, type LayerProps } from './useLayer'
-import { ArrowRightIcon, CheckIcon, EditIcon, ReceiptArrowsIcon, TrashIcon } from './icons'
+import { ArrowRightIcon, EditIcon, TrashIcon } from './icons'
 import { PersonAvatar } from './PersonAvatar'
 
 interface ExpensesViewProps extends LayerProps {
@@ -140,70 +140,25 @@ export const ExpensesView = ({
 
   return (
     <Stack spacing={3}>
-      <Typography
-        variant="h5"
-        component="h2"
-        sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-      >
-        <ReceiptArrowsIcon colored aria-hidden="true" sx={{ fontSize: 32 }} />
+      <Typography variant="h5" component="h2">
         {t('expenses.title')}
       </Typography>
 
-      <Card
-        variant="outlined"
-        data-standing={standing}
-        sx={{
-          borderColor:
-            standing === 'owed' ? 'success.main' : standing === 'owe' ? 'error.main' : 'divider',
-          borderWidth: 2,
-        }}
-      >
-        <CardContent>
-          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-            <Box
-              aria-hidden="true"
-              sx={{
-                width: SIZE.hero,
-                height: SIZE.hero,
-                flexShrink: 0,
-                borderRadius: '50%',
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor:
-                  standing === 'owed'
-                    ? 'success.main'
-                    : standing === 'owe'
-                      ? 'error.main'
-                      : 'primary.main',
-                color:
-                  standing === 'owed'
-                    ? 'success.contrastText'
-                    : standing === 'owe'
-                      ? 'error.contrastText'
-                      : 'primary.contrastText',
-              }}
+      {/* Where the person stands, in one line: the amount says it in its color and in words */}
+      <Card data-standing={standing}>
+        <CardContent sx={{ '&:last-child': { pb: 2 } }}>
+          <Typography variant="body2" color="text.secondary">
+            {t(`expenses.hero.${standing}` as const)}
+          </Typography>
+          {standing === 'owed' || standing === 'owe' ? (
+            <Typography
+              variant="h4"
+              component="p"
+              sx={{ color: standing === 'owed' ? 'success.main' : 'error.main' }}
             >
-              {standing === 'owed' ? (
-                <ArrowRightIcon sx={{ transform: 'rotate(-90deg)', fontSize: 32 }} />
-              ) : standing === 'owe' ? (
-                <ArrowRightIcon sx={{ transform: 'rotate(90deg)', fontSize: 32 }} />
-              ) : standing === 'even' ? (
-                <CheckIcon sx={{ fontSize: 32 }} />
-              ) : (
-                <ReceiptArrowsIcon sx={{ fontSize: 32 }} />
-              )}
-            </Box>
-            <Box>
-              <Typography color="text.secondary">
-                {t(`expenses.hero.${standing}` as const)}
-              </Typography>
-              {standing === 'owed' || standing === 'owe' ? (
-                <Typography variant="h4" component="p" sx={{ fontWeight: 800, lineHeight: 1.1 }}>
-                  {euros(Math.abs(mine))}
-                </Typography>
-              ) : null}
-            </Box>
-          </Stack>
+              {euros(Math.abs(mine))}
+            </Typography>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -211,7 +166,6 @@ export const ExpensesView = ({
         <Button
           ref={focusAddButton}
           variant="contained"
-          size="large"
           fullWidth
           onClick={() => layers.open('expense:new')}
         >
@@ -345,9 +299,7 @@ export const ExpensesView = ({
                       </Typography>
                     </Box>
                     <Stack sx={{ alignItems: 'flex-end' }}>
-                      <Typography
-                        sx={{ fontWeight: 800, color: isPayment ? 'text.primary' : 'error.main' }}
-                      >
+                      <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                         {euros(expense.amountCents)}
                       </Typography>
                       {own ? (
