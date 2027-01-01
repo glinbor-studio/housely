@@ -14,6 +14,13 @@ const renderGate = (props: Partial<Parameters<typeof GoogleGate>[0]> = {}) => {
 }
 
 describe('GoogleGate', () => {
+  it('places Back and Continue like every form of the app', () => {
+    renderGate()
+    expect(
+      screen.getByRole('button', { name: /continue with google/i }).closest('[data-form-actions]'),
+    ).toBeTruthy()
+  })
+
   it('explains why creating a flat needs Google and that housemates do not', () => {
     renderGate()
     expect(screen.getByText(/create your home with google/i)).toBeTruthy()

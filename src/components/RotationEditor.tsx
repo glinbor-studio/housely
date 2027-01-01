@@ -4,6 +4,7 @@ import type { RotationEdit } from '../domain/rotationEdit'
 import { formatDay } from '../domain/dates'
 import { useTranslation } from '../i18n/useTranslation'
 import { describeDraftError } from './draftMessages'
+import { FormActions } from './FormActions'
 
 interface PersonRow {
   // Missing for a person who is being added
@@ -133,8 +134,7 @@ export const RotationEditor = ({
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
 
-      <Stack direction="row" spacing={1}>
-        <Button onClick={onCancel}>{t('common.cancel')}</Button>
+      <FormActions backLabel={t('common.cancel')} onBack={onCancel}>
         <Button
           variant="contained"
           disabled={busy}
@@ -142,7 +142,7 @@ export const RotationEditor = ({
         >
           {busy ? t('common.saving') : t('common.save')}
         </Button>
-      </Stack>
+      </FormActions>
     </Stack>
   )
 }

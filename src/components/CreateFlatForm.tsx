@@ -17,6 +17,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import { ColorPicker } from './ColorPicker'
 import { describeDraftError } from './draftMessages'
 import { StartWeekPreview } from './StartWeekPreview'
+import { FormActions } from './FormActions'
 
 interface CreateFlatFormProps {
   initialStartDate: string
@@ -237,8 +238,7 @@ export const CreateFlatForm = ({
       ) : null}
       {lastStep && submitError ? <Alert severity="error">{submitError}</Alert> : null}
 
-      <Stack direction="row" spacing={1}>
-        <Button onClick={goBack}>{t('common.back')}</Button>
+      <FormActions backLabel={t('common.back')} onBack={goBack}>
         {lastStep ? (
           <Button variant="contained" disabled={busy} onClick={submit}>
             {busy ? t('create.creating') : t('create.submit')}
@@ -248,7 +248,7 @@ export const CreateFlatForm = ({
             {t('create.next')}
           </Button>
         )}
-      </Stack>
+      </FormActions>
     </Stack>
   )
 }

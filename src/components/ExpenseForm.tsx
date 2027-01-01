@@ -12,6 +12,7 @@ import { validateExpense, type Expense } from '../domain/expenses'
 import { parseEuros } from '../domain/money'
 import type { MessageKey } from '../i18n/i18n'
 import { useTranslation } from '../i18n/useTranslation'
+import { FormActions } from './FormActions'
 
 // What the person wrote. Who wrote it and its id are added by the screen.
 export interface ExpenseDraft {
@@ -199,12 +200,11 @@ export const ExpenseForm = ({
       ) : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
 
-      <Stack direction="row" spacing={1}>
-        <Button onClick={onCancel}>{t('common.cancel')}</Button>
-        <Button variant="contained" disabled={busy} sx={{ flexGrow: 1 }} onClick={save}>
+      <FormActions backLabel={t('common.cancel')} onBack={onCancel}>
+        <Button variant="contained" disabled={busy} onClick={save}>
           {busy ? t('common.saving') : t('common.save')}
         </Button>
-      </Stack>
+      </FormActions>
     </Stack>
   )
 }

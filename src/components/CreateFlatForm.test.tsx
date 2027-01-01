@@ -34,6 +34,12 @@ const fillPeople = async () => {
 }
 
 describe('CreateFlatForm', () => {
+  it('places Back and Next like every form of the app, with Next taking the rest of the row', () => {
+    setup()
+    const next = screen.getByRole('button', { name: /^next$/i })
+    expect(next.closest('[data-form-actions]')).toBeTruthy()
+  })
+
   it('starts with the flat step: its name and the start date, nothing else', () => {
     setup()
     expect(screen.getByText('Step 1 of 3')).toBeTruthy()

@@ -15,6 +15,7 @@ import { ZoneIcon } from './ZoneIcon'
 import { RADIUS } from '../theme'
 import { PersonAvatar } from './PersonAvatar'
 import { SIZE } from '../theme'
+import { FormActions } from './FormActions'
 
 // What the person chose. Who recorded it and which zone it is are added by the screen.
 export type SettleInput = Pick<Settlement, 'kind' | 'tookWeek' | 'tookZone' | 'note'>
@@ -301,12 +302,11 @@ export const SettleForm = ({
                 </Alert>
               ) : null}
               {error ? <Alert severity="error">{error}</Alert> : null}
-              <Stack direction="row" spacing={1}>
-                <Button onClick={onCancel}>{t('common.cancel')}</Button>
+              <FormActions backLabel={t('common.cancel')} onBack={onCancel}>
                 <Button variant="contained" disabled={busy} onClick={save}>
                   {busy ? t('common.saving') : t('settle.save')}
                 </Button>
-              </Stack>
+              </FormActions>
             </Stack>
           )}
         </m.div>
