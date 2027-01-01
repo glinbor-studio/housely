@@ -30,6 +30,13 @@ const setup = (overrides: Partial<Parameters<typeof RotationEditor>[0]> = {}) =>
 }
 
 describe('RotationEditor', () => {
+  it('places Cancel and Save like every form of the app', () => {
+    setup()
+    expect(
+      screen.getByRole('button', { name: /^save$/i }).closest('[data-form-actions]'),
+    ).toBeTruthy()
+  })
+
   it('starts at its title when it opens, so a screen reader reads from the top without a keyboard popping up', () => {
     setup()
     const title = screen.getByRole('heading', { level: 2 })

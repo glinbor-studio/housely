@@ -1,8 +1,4 @@
-// Shared spring presets — import from here instead of inlining values per component.
-// Usage: transition={{ ...springFluid, delay: staggerDelay(i) }}
-
-export const springSnappy = { type: 'spring', stiffness: 400, damping: 30 } as const
-export const springFluid = { type: 'spring', stiffness: 260, damping: 24 } as const
-export const springBounce = { type: 'spring', stiffness: 160, damping: 18 } as const
-
-export const staggerDelay = (index: number, base = 0.05): number => index * base
+// The one transition of the app: short and without bounce. Motion explains a change (something appeared,
+// was replaced or completed), it is never decoration. Reduced motion is honored by the MotionConfig of
+// main.tsx.
+export const FADE = { duration: 0.18, ease: 'easeOut' } as const

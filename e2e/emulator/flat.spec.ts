@@ -79,21 +79,6 @@ test('a flat is created, remembered, joined from a second phone and kept in sync
   expect(problems.filter((text) => !isBenignNetworkNoise(text))).toEqual([])
 })
 
-test('the owner adds the Tricount link and housemates can open it', async ({ page }) => {
-  await createFlat(page, uniqueName())
-  await openTab(page, 'Expenses')
-  await page.getByRole('button', { name: /add tricount link/i }).click()
-  await page.getByLabel('Tricount link', { exact: true }).fill('http://tricount.com/abc')
-  await page.getByRole('button', { name: /^save$/i }).click()
-  await expect(page.getByText(/must start with https/i)).toBeVisible()
-
-  await page.getByLabel('Tricount link', { exact: true }).fill('https://tricount.com/tE2E')
-  await page.getByRole('button', { name: /^save$/i }).click()
-  const link = page.getByRole('link', { name: /open tricount/i })
-  await expect(link).toHaveAttribute('href', 'https://tricount.com/tE2E')
-  await expect(link).toHaveAttribute('target', '_blank')
-})
-
 test('a made-up invite code is rejected with a clear message', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /join a home/i }).click()
@@ -141,6 +126,8 @@ test('the back button goes to the previous section and closes the views that wer
   await openTab(page, 'People')
   await openTab(page, 'Expenses')
   await expect(page.getByRole('heading', { name: /^expenses$/i })).toBeVisible()
+  // Changing section replaces the page: the name of the home is there once, not once per visited section
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
   // Back closes the expenses, not the app
   await page.goBack()
@@ -328,7 +315,7 @@ test('Housy gets angry with who left their own zone undone in a finished week', 
   await createFlat(page, uniqueName(), undefined, iso)
   await expect(page.getByRole('img', { name: /housy the mascot, angry/i })).toBeVisible()
   // The anger comes from the debt of a finished week, so Housy asks to settle it
-  await expect(page.getByTestId('mascot-bubble')).toHaveText(mascotSays('angryDebts'))
+  await expect(page.getByTestId('mascot-line')).toHaveText(mascotSays('angryDebts'))
 })
 
 test('a person picks their own color and the calendar shows it', async ({ page }) => {
@@ -546,16 +533,16 @@ test('Housy worries during the last three days of the flat week', async ({ page 
   // The flat started four days ago: the fifth day of its first week, with every zone still pending
   await createFlat(page, uniqueName(), undefined, isoDaysAgo(4))
   await expect(page.getByRole('img', { name: /housy the mascot, worried/i })).toBeVisible()
-  await expect(page.getByTestId('mascot-bubble')).toHaveText(mascotSays('worried'))
+  await expect(page.getByTestId('mascot-line')).toHaveText(mascotSays('worried'))
 })
 
 test('Housy gets angry on the last day when your own zones are still pending', async ({ page }) => {
   // Six days ago: the last day of the first week. With two people, Ana has two of the three zones
   await createFlat(page, uniqueName(), undefined, isoDaysAgo(6))
   await expect(page.getByRole('img', { name: /housy the mascot, angry/i })).toBeVisible()
-  await expect(page.getByTestId('mascot-bubble')).toHaveText(mascotSays('angryWeek'))
+  await expect(page.getByTestId('mascot-line')).toHaveText(mascotSays('angryWeek'))
   // This anger is about today, not about the debt of a finished week
-  await expect(page.getByTestId('mascot-bubble')).not.toHaveText(mascotSays('angryDebts'))
+  await expect(page.getByTestId('mascot-line')).not.toHaveText(mascotSays('angryDebts'))
 })
 
 test('the back button closes the dialogs and forms that are open before it leaves the screen', async ({

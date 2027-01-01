@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   generateInviteCode,
+  repeatedRows,
   getMondayIso,
   normalizeDraft,
   validateDraft,
@@ -62,6 +63,11 @@ describe('validateDraft', () => {
 
   it('rejects zone names with a slash: they are part of a Firestore document id', () => {
     expect(validateDraft({ ...draft, zones: ['Bath/Toilet'] })).toContain('zone-name-invalid')
+  })
+
+  it('finds the rows that repeat an earlier name, ignoring case and spaces, so each can be marked', () => {
+    expect(repeatedRows(['Ana', 'Ben', ' ana ', '', 'BEN', 'Carla'])).toEqual([2, 4])
+    expect(repeatedRows(['Ana', 'Ben'])).toEqual([])
   })
 
   it('rejects duplicated names ignoring case', () => {

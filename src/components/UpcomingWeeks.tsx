@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Box, ButtonBase, Card, Stack, Typography } from '@mui/material'
 import { AnimatePresence, m } from 'motion/react'
+import { FADE } from '../motion'
 import { formatDay } from '../domain/dates'
 import { useTranslation } from '../i18n/useTranslation'
 import { MIN_TOUCH_TARGET } from '../theme'
@@ -39,14 +40,14 @@ export const UpcomingWeeks = ({ weeks }: UpcomingWeeksProps) => {
           textAlign: 'left',
         }}
       >
-        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 800 }}>
+        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }}>
           {t('week.upcoming')}
         </Typography>
         <Box
           component={m.span}
           aria-hidden="true"
           animate={{ rotate: open ? 180 : 0 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+          transition={FADE}
           sx={{ display: 'inline-flex', color: 'text.secondary' }}
         >
           <ChevronDownIcon />

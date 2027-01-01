@@ -31,6 +31,22 @@ describe('ThisWeek', () => {
     expect(screen.getByText('Ben')).toBeTruthy()
   })
 
+  it('fills only the first button to mark a zone as done: the others are outlined, one tap each', () => {
+    renderWeek({
+      assignments: [
+        { zone: 'Kitchen', member: 'Ana' },
+        { zone: 'Bathroom', member: 'Ben' },
+        { zone: 'Terrace', member: 'Ana' },
+        { zone: 'Hall', member: 'Ana' },
+      ],
+      completions: [{ weekIndex: 2, zone: 'Kitchen', member: 'Ana', doneAt: '2026-10-15' }],
+    })
+    const buttons = screen.getAllByRole('button', { name: /mark as done/i })
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0].className).toContain('MuiButton-contained')
+    expect(buttons[1].className).toContain('MuiButton-outlined')
+  })
+
   it('keeps the initial readable on the color of each person, light or dark', () => {
     // Orange and green need dark text, blue needs white: the same rule as every other avatar of the app
     renderWeek({
@@ -58,14 +74,16 @@ describe('ThisWeek', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Bathroom' })).toBeTruthy()
   })
 
-  it('gives the text of the mascot bubble room to breathe', () => {
-    renderWeek({ mascotBubble: 'Settle your debts!' })
-    const style = getComputedStyle(screen.getByTestId('mascot-bubble'))
-    // The text used to sit 8 px from the sides and 4 px from the top: too tight to read comfortably
-    expect(style.paddingLeft).toBe('12px')
-    expect(style.paddingRight).toBe('12px')
-    expect(style.paddingTop).toBe('8px')
-    expect(style.paddingBottom).toBe('8px')
+  it('keeps the header compact: a small mascot with its line beside it, not in a speech bubble', () => {
+    const { container } = renderWeek({ mascotBubble: 'Settle your debts!' })
+    expect(screen.queryByTestId('mascot-bubble')).toBeNull()
+    expect(screen.getByText('Settle your debts!')).toBeTruthy()
+    // The line alone, without the arrow that says it can be pressed (the e2e tests read it)
+    expect(screen.getByTestId('mascot-line').textContent).toBe('Settle your debts!')
+    const mascot = container.querySelector('svg[viewBox="0 0 200 200"]') as SVGElement
+    expect(Number(mascot.getAttribute('width'))).toBeLessThanOrEqual(56)
+    const ring = screen.getByRole('progressbar')
+    expect(getComputedStyle(ring).width).toBe('56px')
   })
 
   it('shows what the mascot says in a bubble, and nothing when it says nothing', () => {
@@ -76,12 +94,12 @@ describe('ThisWeek', () => {
     expect(screen.queryByText('Settle your debts!')).toBeNull()
   })
 
-  it('tells the zone the person has next week, and lists every zone when they have more than one', () => {
+  it('says the zones of next week are for next week: "your next zone" read as the one to do now', () => {
     const { unmount } = renderWeek({ nextZones: ['Kitchen'] })
-    expect(screen.getByText('Your next zone')).toBeTruthy()
+    expect(screen.getByText('Next week')).toBeTruthy()
     unmount()
     renderWeek({ nextZones: ['Kitchen', 'Terrace'] })
-    expect(screen.getByText('Your next zones')).toBeTruthy()
+    expect(screen.getByText('Next week')).toBeTruthy()
     expect(screen.getAllByText('Kitchen').length).toBeGreaterThan(0)
     expect(screen.getByText('Terrace')).toBeTruthy()
   })
@@ -90,7 +108,7 @@ describe('ThisWeek', () => {
     renderWeek({ nextZones: ['Kitchen', 'Terrace', 'Hall'] })
     expect(screen.queryByText('Hall')).toBeNull()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show all your next zones' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show all your zones of next week' }))
 
     expect(await screen.findByText('Hall')).toBeTruthy()
     expect(screen.getByText('+1')).toBeTruthy()
@@ -102,7 +120,7 @@ describe('ThisWeek', () => {
     const zones = ['Kitchen', 'Terrace', 'Hall']
     const { rerender } = renderWeek({ nextZones: zones, layer: null, onOpenLayer, onCloseLayer })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show all your next zones' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show all your zones of next week' }))
     expect(onOpenLayer).toHaveBeenCalledWith('next-zones')
 
     rerender(

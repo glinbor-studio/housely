@@ -36,7 +36,8 @@ describe('Welcome', () => {
     render(<Welcome onCreate={() => {}} onJoin={() => {}} onSignIn={() => {}} />)
     expect(screen.getByText('Every week, a zone for every person')).toBeTruthy()
     expect(screen.getByText('Shared expenses, clear accounts')).toBeTruthy()
-    expect(screen.getByText('No accounts needed: join with a code')).toBeTruthy()
+    // Creating a home asks for Google: only the flatmates who join need no account
+    expect(screen.getByText('Flatmates join with a code, no account')).toBeTruthy()
   })
 
   it('is shorter when the person already has homes: no pitch, only the way to create or join', () => {

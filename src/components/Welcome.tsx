@@ -1,6 +1,7 @@
 import { alpha } from '@mui/material/styles'
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { useTranslation } from '../i18n/useTranslation'
 import type { MessageKey } from '../i18n/i18n'
 import { GoogleIcon, PeopleIcon, ReceiptArrowsIcon, SparkleIcon } from './icons'
@@ -15,8 +16,6 @@ interface WelcomeProps {
   // When the person already has homes (switching), the screen is shorter: a small mascot and no pitch
   compact?: boolean
 }
-
-const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const
 
 // What the app does, in three short lines
 const POINTS: Array<{ icon: typeof SparkleIcon; text: MessageKey }> = [
@@ -45,32 +44,10 @@ export const Welcome = ({
       }}
     >
       <Stack spacing={compact ? 1.5 : 3} sx={{ alignItems: 'center', width: '100%' }}>
-        <m.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ ...SPRING, delay: 0.05 }}
-          style={{ position: 'relative' }}
-        >
-          {/* A soft glow behind the mascot */}
-          <Box
-            aria-hidden="true"
-            sx={{
-              position: 'absolute',
-              inset: compact ? -16 : -36,
-              borderRadius: '50%',
-              background: (theme) =>
-                `radial-gradient(closest-side, ${alpha(theme.palette.primary.main, 0.14)}, transparent)`,
-            }}
-          />
-          <Box sx={{ position: 'relative' }}>
-            <Mascot mood="happy" size={compact ? 96 : 180} />
-          </Box>
+        <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
+          <Mascot mood="happy" size={compact ? 80 : 128} />
         </m.div>
-        <m.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...SPRING, delay: 0.15 }}
-        >
+        <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
           <Stack spacing={1}>
             <Typography variant={compact ? 'h4' : 'h3'} component="h1">
               Housely
@@ -83,9 +60,9 @@ export const Welcome = ({
         {compact ? null : (
           <m.div
             style={{ width: '100%' }}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...SPRING, delay: 0.22 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={FADE}
           >
             <Stack
               component="ul"
@@ -124,9 +101,9 @@ export const Welcome = ({
       </Stack>
       <m.div
         style={{ width: '100%' }}
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ ...SPRING, delay: 0.28 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={FADE}
       >
         <Stack spacing={2} sx={{ pt: compact ? 2 : 4 }}>
           <Button variant="contained" size="large" onClick={onCreate}>

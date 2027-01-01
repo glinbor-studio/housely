@@ -10,12 +10,14 @@ import {
   Typography,
 } from '@mui/material'
 import { m } from 'motion/react'
-import { normalizeDraft, validateDraft, type FlatDraft } from '../domain/flat'
+import { FADE } from '../motion'
+import { normalizeDraft, repeatedRows, validateDraft, type FlatDraft } from '../domain/flat'
 import { colorForPerson } from '../domain/palette'
 import { useTranslation } from '../i18n/useTranslation'
 import { ColorPicker } from './ColorPicker'
 import { describeDraftError } from './draftMessages'
 import { StartWeekPreview } from './StartWeekPreview'
+import { FormActions } from './FormActions'
 
 interface CreateFlatFormProps {
   initialStartDate: string
@@ -77,7 +79,13 @@ export const CreateFlatForm = ({
   const lastStep = step === STEPS - 1
   // The problems of the name show under the name; the others in the box below
   const nameErrors = errors.filter((code) => code.startsWith('flat-name'))
-  const otherErrors = errors.filter((code) => !code.startsWith('flat-name'))
+  // A repeated person or zone is marked on the field that repeats it
+  const repeatedPeople = errors.includes('members-duplicated') ? repeatedRows(members) : []
+  const repeatedZones = errors.includes('zones-duplicated') ? repeatedRows(zones) : []
+  const otherErrors = errors.filter(
+    (code) =>
+      !code.startsWith('flat-name') && code !== 'members-duplicated' && code !== 'zones-duplicated',
+  )
 
   const findProblems = (): { draft: FlatDraft; ownerName: string; problems: string[] } => {
     const draft = normalizeDraft({ name, members, zones, startDate })
@@ -127,7 +135,7 @@ export const CreateFlatForm = ({
           aria-hidden="true"
           variant="determinate"
           value={((step + 1) / STEPS) * 100}
-          sx={{ height: 8, borderRadius: 4 }}
+          sx={{ height: 8 }}
         />
       </Stack>
 
@@ -136,7 +144,7 @@ export const CreateFlatForm = ({
           key={step}
           initial={{ opacity: 0, x: direction * 48 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          transition={FADE}
         >
           {step === 0 ? (
             <Stack spacing={2}>
@@ -173,6 +181,12 @@ export const CreateFlatForm = ({
                     size="small"
                     label={t('create.person', { n: index + 1 })}
                     value={member}
+                    error={repeatedPeople.includes(index)}
+                    helperText={
+                      repeatedPeople.includes(index)
+                        ? describeDraftError('members-duplicated')
+                        : undefined
+                    }
                     onChange={(event) => setMembers(replaceAt(members, index, event.target.value))}
                   />
                   <Button
@@ -210,6 +224,12 @@ export const CreateFlatForm = ({
                     size="small"
                     label={t('create.zone', { n: index + 1 })}
                     value={zone}
+                    error={repeatedZones.includes(index)}
+                    helperText={
+                      repeatedZones.includes(index)
+                        ? describeDraftError('zones-duplicated')
+                        : undefined
+                    }
                     onChange={(event) => setZones(replaceAt(zones, index, event.target.value))}
                   />
                   <Button
@@ -236,8 +256,7 @@ export const CreateFlatForm = ({
       ) : null}
       {lastStep && submitError ? <Alert severity="error">{submitError}</Alert> : null}
 
-      <Stack direction="row" spacing={1}>
-        <Button onClick={goBack}>{t('common.back')}</Button>
+      <FormActions backLabel={t('common.back')} onBack={goBack}>
         {lastStep ? (
           <Button variant="contained" disabled={busy} onClick={submit}>
             {busy ? t('create.creating') : t('create.submit')}
@@ -247,7 +266,7 @@ export const CreateFlatForm = ({
             {t('create.next')}
           </Button>
         )}
-      </Stack>
+      </FormActions>
     </Stack>
   )
 }

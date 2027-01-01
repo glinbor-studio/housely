@@ -17,8 +17,11 @@ Every rule below exists to keep screens consistent. Check the existing code firs
 - **One primary action per screen or card.** Everything else is secondary (`outlined` or `text`).
   Do not stack several equal-weight buttons: group them (list, "Manage" section) and keep the primary one visually distinct.
 - **Show the state, not the plumbing.** Users never see Firebase messages, ISO dates or ids.
+- **One suggestion at a time.** Banners above the home (save the access, install the app) do not pile up: one waits for the other.
 - **Offline is normal.** Writes are queued, so the UI must say when something is pending or when the device is offline.
-- **The mascot is the brand voice.** Use it (with its moods) for empty states and celebrations, not only on the main card.
+- **Calm and friendly.** The shapes, type and little motion are shared with the other apps of the studio, but this is a
+  home: a warm white page by day, a soft blue-grey by night (never black), the blue of the mascot for what you act on and
+  its navy for the text. The mascot stays, small and quiet (one slow breathe, no props), on the week card and the welcome.
 
 ## 2. Design system (do not reinvent)
 
@@ -27,12 +30,16 @@ Every rule below exists to keep screens consistent. Check the existing code firs
   (`theme.palette.*`, `theme.spacing`, `theme.shape`, `theme.typography`) and `sx` props.
   The only hex values allowed live in `src/domain/palette.ts` (member colors).
 - Touch targets: at least `MIN_TOUCH_TARGET` (44px) from `src/theme.ts`.
-- Typography: Nunito Variable via the theme. Headings use the theme weights; do not set `fontFamily` or `fontWeight` by hand.
-- Layout: single column, `Stack spacing={2}`, bottom padding that clears the fixed `BottomTabs` (`pb: 12`),
+- Typography: Archivo Variable via the theme. Bold is 700 at most; do not set `fontFamily` by hand.
+- Radii come from `RADIUS` in `src/theme.ts` (6 small, 8 medium, 14 large). In `sx` write them as `${RADIUS.medium}px`:
+  a bare number is multiplied by `theme.shape.borderRadius`.
+- People are drawn with `PersonAvatar` and homes in a list with `FlatRow`; do not build another circle or row for them.
+- Layout: single column, `Stack spacing={2}`, bottom padding that clears the fixed `BottomTabs` (`pb: PAGE_END_PADDING`),
   and `env(safe-area-inset-bottom)` for anything fixed to the bottom. The bar floats over the page, so the theme also sets
   `scroll-padding-bottom` from `TAB_BAR_HEIGHT` and `TAB_BAR_OFFSET`: share those constants, do not repeat the numbers.
-- **Color has a meaning.** Red is for an error or something overdue, never for "still to do": a pending zone is a neutral ring.
-  "Whose turn" or "yours" uses the primary color. Text on the color of a person goes through `readableOn` (`src/domain/color.ts`):
+- **Color has a meaning.** `primary` and `secondary` are the same blue of the mascot: main buttons, the selected tab, links
+  and progress. Green is for settled or owed to you, red for an error or a debt,
+  never for "still to do" or for a plain amount: a pending zone is a neutral ring and an expense is in the color of the text. Text on the color of a person goes through `readableOn` (`src/domain/color.ts`):
   white on some palette colors fails 4.5:1.
 - Light and dark must both work. Never hardcode a color that only reads well in one scheme.
 - Icons come from `src/components/icons.tsx`; add there, do not inline new SVGs in screens.
@@ -51,7 +58,7 @@ Every view that loads or changes data must define all four, and they must look l
 
 1. **Loading**: `Skeleton` shaped like the final content (see `FlatScreen`), with `role="status"` and `aria-busy`. No bare spinners for whole-screen loads.
    A small `CircularProgress` is fine only inside a button or a tiny inline area.
-2. **Empty**: mascot (or an icon), one short sentence that says what the user can do, and a button for that action.
+2. **Empty**: an icon (or the mascot where it already lives), one short sentence that says what the user can do, and a button for that action.
    "Nothing to show yet." alone is not an empty state.
 3. **Error**: a clear sentence in the user's language plus a way out (retry, go back, leave). Put it next to what failed,
    not at the top of a long list. Never append `error.message` from Firebase to text shown to the user; log it instead.
@@ -72,9 +79,9 @@ Every view that loads or changes data must define all four, and they must look l
 
 - Use `motion` through `m` components (`LazyMotion` is already set up in `main.tsx`); never import the full `motion` component set.
 - Motion explains a change (something appeared, moved, completed). It is never decoration.
-- Keep it short: 150-300 ms, no bouncing on lists. Honor reduced motion: `MotionConfig reducedMotion="user"` already covers `motion`;
+- Use `FADE` from `src/motion.ts` (a short opacity fade) for things that appear; no springs, no bouncing, no scale pops. Honor reduced motion: `MotionConfig reducedMotion="user"` already covers `motion`;
   for CSS animations add `@media (prefers-reduced-motion: reduce)` like `Mascot` and `ProgressRing` do.
-- Confetti and haptics (`celebrate`, `buzz`) are for real achievements only, such as finishing the week, and only after the save succeeded.
+- No confetti. A short vibration (`buzz`) can confirm a real achievement, only after the save succeeded.
 
 ## 7. Accessibility (WCAG AA, checked by axe in e2e)
 

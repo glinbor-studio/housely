@@ -1,6 +1,7 @@
 import { Alert, Button, Stack, Typography } from '@mui/material'
 import { useTranslation } from '../i18n/useTranslation'
 import { GoogleIcon } from './icons'
+import { FormActions } from './FormActions'
 
 interface GoogleGateProps {
   busy: boolean
@@ -21,18 +22,11 @@ export const GoogleGate = ({ busy, error, onContinue, onBack }: GoogleGateProps)
         <Typography color="text.secondary">{t('google.flatmates')}</Typography>
       </Stack>
       {error ? <Alert severity="error">{error}</Alert> : null}
-      <Stack direction="row" spacing={1}>
-        <Button onClick={onBack}>{t('common.back')}</Button>
-        <Button
-          variant="contained"
-          size="large"
-          startIcon={<GoogleIcon />}
-          disabled={busy}
-          onClick={onContinue}
-        >
+      <FormActions backLabel={t('common.back')} onBack={onBack}>
+        <Button variant="contained" startIcon={<GoogleIcon />} disabled={busy} onClick={onContinue}>
           {busy ? t('google.opening') : t('google.continue')}
         </Button>
-      </Stack>
+      </FormActions>
     </Stack>
   )
 }

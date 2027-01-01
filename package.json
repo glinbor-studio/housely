@@ -2,7 +2,7 @@
   "name": "housely",
   "private": true,
   "version": "0.0.0",
-  "description": "Organize a shared flat: a fair weekly chore rotation, completion tracking and a Tricount link, as an installable offline PWA.",
+  "description": "Organize a shared flat: a fair weekly chore rotation, completion tracking and shared expenses, as an installable offline PWA.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Glinbor10",
   "repository": {
@@ -42,9 +42,8 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/archivo": "^6.0.3",
     "@mui/material": "^9.6.0",
-    "canvas-confetti": "^1.9.4",
     "firebase": "^13.5.0",
     "motion": "^15.0.2",
     "react": "^19.2.8",
@@ -57,7 +56,6 @@
     "@playwright/test": "^1.66.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
-    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.7",

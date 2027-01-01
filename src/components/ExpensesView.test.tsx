@@ -50,7 +50,6 @@ const setup = (overrides: Partial<Parameters<typeof ExpensesView>[0]> = {}) => {
       today="2026-10-28"
       busy={false}
       error={null}
-      footer={<p>Tricount footer</p>}
       {...handlers}
       {...overrides}
     />,
@@ -95,12 +94,11 @@ describe('ExpensesView', () => {
     expect(screen.queryByRole('button', { name: /show .* more/i })).toBeNull()
   })
 
-  it('shows the amount of an expense in red, and the avatar of who paid it in their color', () => {
+  it('writes the amount of an expense in the color of the text, and who paid it in their color', () => {
     setup()
     const row = screen.getAllByRole('listitem').find((item) => item.dataset.expense === 'e2')!
-    expect(getComputedStyle(within(row).getByText('€6.00')).color).not.toBe(
-      getComputedStyle(document.body).color,
-    )
+    // Red is for a debt or an error: an expense is neither
+    expect(getComputedStyle(within(row).getByText('€6.00')).color).not.toBe('rgb(211, 47, 47)')
     const avatar = within(row).getByText('B')
     expect(getComputedStyle(avatar).backgroundColor).toBe('rgb(56, 142, 60)')
   })
@@ -260,11 +258,6 @@ describe('ExpensesView', () => {
     await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
     expect(screen.getByLabelText(/what was it for/i)).toBeTruthy()
     expect(screen.getByText('Could not save')).toBeTruthy()
-  })
-
-  it('shows the footer with the link to Tricount at the bottom', () => {
-    setup()
-    expect(screen.getByText('Tricount footer')).toBeTruthy()
   })
 
   describe('sharing the balances summary', () => {

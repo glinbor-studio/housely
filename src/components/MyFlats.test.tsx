@@ -26,6 +26,14 @@ describe('MyFlats', () => {
     expect(onOpen).toHaveBeenCalledWith(flats[1])
   })
 
+  it('draws each home as the same row as the homes of the device, with its initial', () => {
+    renderFlats()
+    const row = screen.getByRole('button', { name: /open beach house/i })
+    expect(row.dataset.flatRow).toBe('')
+    expect(row.textContent).toContain('B')
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
   it('says it is looking while the flats load', () => {
     renderFlats({ flats: null })
     expect(screen.getByText(/looking for your homes/i)).toBeTruthy()

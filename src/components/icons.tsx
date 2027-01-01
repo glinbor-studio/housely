@@ -8,13 +8,6 @@ export const SparkleIcon = (props: SvgIconProps) => (
   </SvgIcon>
 )
 
-// A receipt: the expenses of the flat. Drawn here on purpose, it is not the logo of any brand.
-export const ReceiptIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M4 2h16v20l-3-2-3 2-2-2-2 2-3-2-3 2V2zm4 5h8v2H8V7zm0 4h8v2H8v-2zm0 4h5v2H8v-2z" />
-  </SvgIcon>
-)
-
 export const HistoryIcon = (props: SvgIconProps) => (
   <SvgIcon {...props}>
     <path d="M13 3a9 9 0 00-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 117 7 7 7 0 01-4.9-2l-1.4 1.4A9 9 0 1013 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2V8H12z" />
@@ -75,37 +68,10 @@ export const CheckIcon = (props: SvgIconProps) => (
   </SvgIcon>
 )
 
-// A cross: not done
-export const CloseIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-  </SvgIcon>
-)
-
 // A pencil: edit
 export const EditIcon = (props: SvgIconProps) => (
   <SvgIcon {...props}>
     <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-  </SvgIcon>
-)
-
-export const HomeIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5z" />
-  </SvgIcon>
-)
-
-// Two person silhouettes (group) + euro sign: the flat tab (members + expenses)
-export const FlatIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path
-      transform="scale(0.75)"
-      d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
-    />
-    <path
-      transform="translate(12.5,13) scale(0.5)"
-      d="M15 18.5c-2.51 0-4.68-1.42-5.76-3.5H15v-2H8.58c-.05-.33-.08-.66-.08-1s.03-.67.08-1H15V9H9.24C10.32 6.92 12.5 5.5 15 5.5c1.61 0 3.09.59 4.23 1.57L21 5.3C19.41 3.87 17.3 3 15 3c-3.92 0-7.24 2.51-8.48 6H3v2h3.06c-.04.33-.06.66-.06 1 0 .34.02.67.06 1H3v2h3.52c1.24 3.49 4.56 6 8.48 6 2.31 0 4.41-.87 6-2.3l-1.78-1.77c-1.13.98-2.6 1.57-4.22 1.57z"
-    />
   </SvgIcon>
 )
 
@@ -198,13 +164,6 @@ export const GoogleWarningIcon = (props: SvgIconProps) => (
     <g transform="translate(12,12) scale(0.5)" fill="#ed6c02">
       <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
     </g>
-  </SvgIcon>
-)
-
-// A triangle with an exclamation mark: something to pay attention to
-export const WarningIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
   </SvgIcon>
 )
 

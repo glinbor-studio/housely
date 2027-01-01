@@ -1,4 +1,4 @@
-import { MIN_TOUCH_TARGET } from '../theme'
+import { MIN_TOUCH_TARGET, RADIUS } from '../theme'
 import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
@@ -74,7 +74,7 @@ export const WeekCalendar = ({ cleanings, today, selected, onPick }: WeekCalenda
         <Typography
           variant="subtitle1"
           component="h4"
-          sx={{ fontWeight: 800, '&::first-letter': { textTransform: 'uppercase' } }}
+          sx={{ fontWeight: 700, '&::first-letter': { textTransform: 'uppercase' } }}
         >
           {title}
         </Typography>
@@ -138,10 +138,10 @@ export const WeekCalendar = ({ cleanings, today, selected, onPick }: WeekCalenda
                           ? (theme) => alpha(theme.palette.primary.main, tint)
                           : 'transparent',
                       color: selected ? 'primary.contrastText' : 'text.primary',
-                      borderTopLeftRadius: available && bandStart ? 24 : 0,
-                      borderBottomLeftRadius: available && bandStart ? 24 : 0,
-                      borderTopRightRadius: available && bandEnd ? 24 : 0,
-                      borderBottomRightRadius: available && bandEnd ? 24 : 0,
+                      borderTopLeftRadius: available && bandStart ? `${RADIUS.medium}px` : 0,
+                      borderBottomLeftRadius: available && bandStart ? `${RADIUS.medium}px` : 0,
+                      borderTopRightRadius: available && bandEnd ? `${RADIUS.medium}px` : 0,
+                      borderBottomRightRadius: available && bandEnd ? `${RADIUS.medium}px` : 0,
                       // A thin gap where the week begins and ends: the next week does not run into it
                       borderLeft: available && bandStart ? '2px solid transparent' : 0,
                       borderRight: available && bandEnd ? '2px solid transparent' : 0,

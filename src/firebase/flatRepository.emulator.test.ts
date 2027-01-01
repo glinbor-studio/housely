@@ -47,7 +47,6 @@ import {
   saveRotation,
   saveSettlement,
   setMemberColor,
-  setTricountUrl,
   subscribeCompletions,
   subscribeExpenses,
   subscribeFlat,
@@ -306,6 +305,23 @@ describe('joinFlat', () => {
     expect(updated.find((member) => member.id === ben.id)?.uid).toBe(Housemate)
   })
 
+  it('records the day the housemate joined, so the weeks before it are not theirs to owe', async () => {
+    const { flatId } = await create()
+    const members = await listMembers(db(Housemate), flatId)
+    const ben = members.find((member) => member.name === 'Ben') as MemberRecord
+    await assertSucceeds(
+      joinFlat(db(Housemate), {
+        flatId,
+        memberId: ben.id,
+        uid: Housemate,
+        flatName: 'My home',
+        joinedOn: '2026-10-19',
+      }),
+    )
+    const updated = await listMembers(db(Housemate), flatId)
+    expect(updated.find((member) => member.id === ben.id)?.joinedOn).toBe('2026-10-19')
+  })
+
   it('keeps the color the housemate chose when joining', async () => {
     const { flatId } = await create()
     const members = await listMembers(db(Housemate), flatId)
@@ -444,31 +460,6 @@ describe('subscribeMembers', () => {
       (values) => values.length === 3,
     )
     expect(members).toHaveLength(3)
-  })
-})
-
-describe('setTricountUrl', () => {
-  it('lets the owner set and clear the Tricount link', async () => {
-    const { flatId } = await create()
-    await assertSucceeds(setTricountUrl(db(OWNER), flatId, 'https://tricount.com/abc'))
-    const withLink = await waitFor<FlatRecord | null>(
-      (callback) => subscribeFlat(db(OWNER), flatId, callback, () => {}),
-      (value) => value?.tricountUrl !== undefined,
-    )
-    expect(withLink?.tricountUrl).toBe('https://tricount.com/abc')
-
-    await assertSucceeds(setTricountUrl(db(OWNER), flatId, null))
-    const cleared = await waitFor<FlatRecord | null>(
-      (callback) => subscribeFlat(db(OWNER), flatId, callback, () => {}),
-      (value) => value !== null && value.tricountUrl === undefined,
-    )
-    expect(cleared?.tricountUrl).toBeUndefined()
-  })
-
-  it('rejects non-owners and links that are not https', async () => {
-    const { flatId } = await create()
-    await assertFails(setTricountUrl(db(STRANGER), flatId, 'https://tricount.com/abc'))
-    await assertFails(setTricountUrl(db(OWNER), flatId, 'http://tricount.com/abc'))
   })
 })
 
@@ -705,8 +696,8 @@ describe('handOverFlat', () => {
     )
     expect(flat?.ownerUid).toBe(Housemate)
     // The new owner can now manage the flat, the old one cannot
-    await assertSucceeds(setTricountUrl(db(Housemate), flatId, 'https://tricount.com/abc'))
-    await assertFails(setTricountUrl(db(OWNER), flatId, 'https://tricount.com/def'))
+    await assertSucceeds(updateDoc(doc(db(Housemate), 'flats', flatId), { name: 'New owner' }))
+    await assertFails(updateDoc(doc(db(OWNER), 'flats', flatId), { name: 'Old owner' }))
     // The old owner is still inside
     await assertSucceeds(listMembers(db(OWNER), flatId))
   })

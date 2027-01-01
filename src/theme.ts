@@ -3,9 +3,20 @@ import { createTheme, type ThemeOptions } from '@mui/material'
 // Apple and Google recommend targets of at least 44px for comfortable use with a finger.
 export const MIN_TOUCH_TARGET = 44
 
+// Height of buttons: a little more than the touch target, like the other apps of the studio
+const BUTTON_HEIGHT = 48
+
 // The floating bar of the sections (see BottomTabs): its height, and its distance from the bottom of the screen
-export const TAB_BAR_HEIGHT = 68
+export const TAB_BAR_HEIGHT = 64
 export const TAB_BAR_OFFSET = 12
+
+// Room at the end of a page, so its last element can scroll clear of the floating bar
+export const PAGE_END_PADDING = `calc(${TAB_BAR_HEIGHT}px + max(${TAB_BAR_OFFSET}px, env(safe-area-inset-bottom, 0px)) + 16px)`
+
+// Corner radii, from the smallest element to the largest:
+// small for marks and badges, medium for buttons, cards, inputs and rows, large for what floats
+// (the tab bar, dialogs and menus). A number in sx multiplies medium, so write these values instead.
+export const RADIUS = { small: 6, medium: 8, large: 14 } as const
 
 // The sizes of the round marks (dots, badges, avatars) that repeat across the screens, in px
 export const SIZE = {
@@ -18,55 +29,65 @@ export const SIZE = {
   hero: 56,
 } as const
 
-// Expressive look: blue like the mascot (navy house, sky blue roof), big rounded shapes and a friendly
-// typeface served from our own origin (see main.tsx).
+// A calm, friendly look for a shared home: the shapes and the type of the other apps of the studio, but the
+// blue of the mascot for what you act on, the navy of the mascot for the text, a warm white page by day and a
+// soft blue-grey by night (never black: the app is used at any hour, and it is a home, not a cinema).
 export const themeOptions: ThemeOptions = {
   // Light and dark follow the setting of the device
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: '#2c5db8' },
-        secondary: { main: '#5aa2f0' },
-        // Deep enough for white text on it (5.4:1) and for it as text on the page (5:1)
+        // White on it reaches 5.6:1, and it reads as text on the page (5.2:1)
+        primary: { main: '#2a64c5', contrastText: '#ffffff' },
+        secondary: { main: '#2a64c5', contrastText: '#ffffff' },
+        // Deep enough for white text on it (5.4:1) and for it as text on the page (4.9:1)
         success: { main: '#167a46' },
         // White on this orange only reaches 3:1; black reaches 6.8:1, which the chips of missed zones need
         warning: { main: '#ed6c02', contrastText: '#000000' },
-        background: { default: '#f3f7ff', paper: '#ffffff' },
+        background: { default: '#f7f5f1', paper: '#ffffff' },
+        text: { primary: '#15203b', secondary: '#5a6275' },
+        divider: 'rgba(21, 32, 59, 0.12)',
       },
     },
     dark: {
       palette: {
-        primary: { main: '#8fb5ff' },
-        secondary: { main: '#7cc0ff' },
+        primary: { main: '#7db4ff', contrastText: '#0e1626' },
+        secondary: { main: '#7db4ff', contrastText: '#0e1626' },
         success: { main: '#4fd99a' },
-        background: { default: '#0d1524', paper: '#162036' },
+        background: { default: '#141820', paper: '#1e232d' },
+        text: { primary: '#eef1f6', secondary: '#aab1c0' },
+        divider: 'rgba(238, 241, 246, 0.12)',
       },
     },
   },
-  shape: { borderRadius: 20 },
+  shape: { borderRadius: RADIUS.medium },
   typography: {
-    fontFamily: '"Nunito Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    fontFamily: '"Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
     h3: { fontWeight: 800 },
     h4: { fontWeight: 800, fontVariantNumeric: 'tabular-nums' },
     h5: { fontWeight: 800, fontVariantNumeric: 'tabular-nums' },
     h6: { fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
-    button: { fontWeight: 800 },
+    subtitle1: { fontWeight: 600 },
+    subtitle2: { fontWeight: 600 },
+    button: { fontWeight: 700 },
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
         // The bar floats over the page: what is scrolled to or focused must stop above it, not behind it
-        html: {
-          scrollPaddingBottom: `calc(${TAB_BAR_HEIGHT}px + max(${TAB_BAR_OFFSET}px, env(safe-area-inset-bottom, 0px)) + 16px)`,
-        },
+        html: { scrollPaddingBottom: PAGE_END_PADDING },
       },
     },
+    // Surfaces are flat: no overlay that tints the paper in dark mode, no shadow
+    MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { minHeight: MIN_TOUCH_TARGET, borderRadius: 999, textTransform: 'none' },
+        root: { minHeight: BUTTON_HEIGHT, borderRadius: RADIUS.medium, textTransform: 'none' },
+        sizeSmall: { minHeight: MIN_TOUCH_TARGET },
       },
     },
+    MuiIconButton: { styleOverrides: { root: { borderRadius: RADIUS.medium } } },
     MuiToggleButton: {
       styleOverrides: {
         root: {
@@ -78,9 +99,14 @@ export const themeOptions: ThemeOptions = {
         },
       },
     },
-    MuiCard: { styleOverrides: { root: { borderRadius: 28 } } },
-    MuiChip: { styleOverrides: { root: { fontWeight: 700 } } },
-    MuiAlert: { styleOverrides: { root: { borderRadius: 20 } } },
+    // A card is the paper with a thin line around it, on the grey of the page
+    MuiCard: { defaultProps: { variant: 'outlined' } },
+    MuiChip: { styleOverrides: { root: { fontWeight: 600, borderRadius: RADIUS.small } } },
+    MuiAlert: { styleOverrides: { root: { borderRadius: RADIUS.medium } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: RADIUS.large } } },
+    MuiMenu: { defaultProps: { slotProps: { paper: { variant: 'outlined' } } } },
+    MuiPopover: { styleOverrides: { paper: { borderRadius: RADIUS.medium } } },
+    MuiLinearProgress: { styleOverrides: { root: { borderRadius: RADIUS.small } } },
     MuiRadio: { styleOverrides: { root: { padding: 12 } } },
   },
 }

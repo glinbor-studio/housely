@@ -1,5 +1,6 @@
 import { Alert } from '@mui/material'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { useTranslation } from '../i18n/useTranslation'
 
 interface OfflineNoticeProps {
@@ -11,11 +12,7 @@ interface OfflineNoticeProps {
 export const OfflineNotice = ({ offline }: OfflineNoticeProps) => {
   const { t } = useTranslation()
   return offline ? (
-    <m.div
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-    >
+    <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
       <Alert severity="info" role="status">
         {t('offline.notice')}
       </Alert>

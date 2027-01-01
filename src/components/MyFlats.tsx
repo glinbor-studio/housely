@@ -1,5 +1,6 @@
 import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { useTranslation } from '../i18n/useTranslation'
+import { FlatRow } from './FlatRow'
 
 export interface FlatChoice {
   flatId: string
@@ -36,17 +37,14 @@ export const MyFlats = ({ flats, busy, error, onOpen, onBack }: MyFlatsProps) =>
       ) : null}
 
       {flats !== null && flats.length > 0 ? (
-        <Stack spacing={1}>
+        <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
           {flats.map((flat) => (
-            <Button
+            <FlatRow
               key={flat.flatId}
-              variant="outlined"
-              size="large"
+              name={flat.flatName}
               disabled={busy}
-              onClick={() => onOpen(flat)}
-            >
-              {flat.flatName}
-            </Button>
+              onOpen={() => onOpen(flat)}
+            />
           ))}
         </Stack>
       ) : null}

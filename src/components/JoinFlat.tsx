@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
 import { useTranslation } from '../i18n/useTranslation'
 import { ColorPicker } from './ColorPicker'
+import { FormActions } from './FormActions'
 
 interface Candidate {
   id: string
@@ -53,8 +54,7 @@ export const JoinFlat = ({
             onChange={(event) => setCode(event.target.value)}
           />
           {error ? <Alert severity="error">{error}</Alert> : null}
-          <Stack direction="row" spacing={1}>
-            <Button onClick={onBack}>{t('common.back')}</Button>
+          <FormActions backLabel={t('common.back')} onBack={onBack}>
             <Button
               variant="contained"
               disabled={busy}
@@ -62,14 +62,17 @@ export const JoinFlat = ({
             >
               {busy ? t('join.searching') : t('join.continue')}
             </Button>
-          </Stack>
+          </FormActions>
         </>
       ) : (
         <>
           {flatName ? (
             <Typography variant="h6">{t('join.joining', { name: flatName })}</Typography>
           ) : null}
-          <Typography>{chosen === null ? t('join.who') : t('join.color')}</Typography>
+          {/* With every name taken there is nobody to choose: the question would have no answer */}
+          {chosen === null && candidates.length === 0 ? null : (
+            <Typography>{chosen === null ? t('join.who') : t('join.color')}</Typography>
+          )}
           {chosen !== null ? (
             <Stack spacing={2}>
               <ColorPicker
@@ -79,8 +82,7 @@ export const JoinFlat = ({
                 onChange={(hex) => setColor(hex)}
               />
               {error ? <Alert severity="error">{error}</Alert> : null}
-              <Stack direction="row" spacing={1}>
-                <Button onClick={() => setChosen(null)}>{t('common.back')}</Button>
+              <FormActions backLabel={t('common.back')} onBack={() => setChosen(null)}>
                 <Button
                   variant="contained"
                   disabled={busy}
@@ -88,7 +90,7 @@ export const JoinFlat = ({
                 >
                   {t('join.submit')}
                 </Button>
-              </Stack>
+              </FormActions>
             </Stack>
           ) : candidates.length === 0 ? (
             <Alert severity="warning">{t('join.allTaken')}</Alert>

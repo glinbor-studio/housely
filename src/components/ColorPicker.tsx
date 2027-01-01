@@ -3,6 +3,7 @@ import { Box, Stack } from '@mui/material'
 import { readableOn } from '../domain/color'
 import { PERSON_COLORS } from '../domain/palette'
 import { useTranslation } from '../i18n/useTranslation'
+import { CheckIcon } from './icons'
 
 interface ColorPickerProps {
   // The color that is chosen now
@@ -52,8 +53,6 @@ export const ColorPicker = ({ value, takenBy, busy, onChange }: ColorPickerProps
               borderColor: chosen ? 'text.primary' : 'transparent',
               bgcolor: hex,
               color: readableOn(hex),
-              font: 'inherit',
-              fontWeight: 800,
               cursor: 'pointer',
               display: 'grid',
               placeItems: 'center',
@@ -65,7 +64,7 @@ export const ColorPicker = ({ value, takenBy, busy, onChange }: ColorPickerProps
               },
             }}
           >
-            {chosen ? '✓' : null}
+            {chosen ? <CheckIcon fontSize="small" /> : null}
           </Box>
         )
       })}

@@ -4,40 +4,12 @@ import { keyframes } from '@mui/material/styles'
 import type { Mood } from '../domain/mood'
 import { useTranslation } from '../i18n/useTranslation'
 
+// A slow breath is all it does: the mood shows on the face, the screen around it stays calm
 const breathe = keyframes`
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
+  50% { transform: scale(1.03); }
 `
-const hop = keyframes`
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  30% { transform: translateY(-9%) rotate(-4deg); }
-  60% { transform: translateY(0) rotate(3deg); }
-`
-const shake = keyframes`
-  0%, 70%, 100% { transform: translateX(0); }
-  78% { transform: translateX(-3%); }
-  86% { transform: translateX(3%); }
-  94% { transform: translateX(-2%); }
-`
-const sag = keyframes`
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.965); }
-`
-const rage = keyframes`
-  0%, 100% { transform: translate(0, 0) scale(1.03); }
-  25% { transform: translate(-1.8%, 0.8%) scale(1.03); }
-  50% { transform: translate(1.8%, -0.8%) scale(1.03); }
-  75% { transform: translate(-1.2%, -0.6%) scale(1.03); }
-`
-
-const ANIMATIONS: Record<Mood, string> = {
-  sleepy: `${breathe} 3.6s ease-in-out infinite`,
-  happy: `${breathe} 2.2s ease-in-out infinite`,
-  party: `${hop} 0.9s ease-in-out infinite`,
-  worried: `${shake} 1.7s ease-in-out infinite`,
-  sad: `${sag} 3.4s ease-in-out infinite`,
-  angry: `${rage} 0.34s linear infinite`,
-}
+const ANIMATION = `${breathe} 4s ease-in-out infinite`
 
 // Palette: navy body, sky blue roof, amber feet. Angry turns the body red.
 const INK = '#101a33'
@@ -182,33 +154,6 @@ const Mouth = ({ mood }: { mood: Mood }) =>
     </>
   )
 
-const PartyHat = () => (
-  <g transform="translate(104 38) rotate(-9)">
-    <path d="M-17 2 L0 -42 L17 2 Z" fill="#ffd23f" />
-    <path d="M-10 -15 h20" stroke="#ff6b6b" strokeWidth="4.5" strokeLinecap="round" />
-    <circle cx="0" cy="-44" r="5.5" fill="#ff6b6b" />
-  </g>
-)
-
-const Confetti = () => (
-  <>
-    <rect x="14" y="52" width="9" height="9" rx="2" fill="#ff6b6b" transform="rotate(20 18 56)" />
-    <circle cx="182" cy="58" r="5" fill="#ffd23f" />
-    <rect
-      x="176"
-      y="150"
-      width="9"
-      height="9"
-      rx="2"
-      fill="#35b7c9"
-      transform="rotate(-25 180 154)"
-    />
-    <circle cx="18" cy="150" r="5" fill="#5aa2f0" />
-    <rect x="150" y="12" width="8" height="8" rx="2" fill="#3fbf7f" transform="rotate(35 154 16)" />
-    <circle cx="42" cy="18" r="4" fill="#ff9d78" />
-  </>
-)
-
 const Sleep = () => (
   <g stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round">
     <path d="M154 54 h14 l-14 16 h14" />
@@ -245,11 +190,10 @@ export const Mascot = ({ mood, size = 120, decorative = false }: MascotProps) =>
         color: '#6b7fa6',
         transformBox: 'fill-box',
         transformOrigin: '50% 92%',
-        animation: ANIMATIONS[mood],
+        animation: ANIMATION,
         '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
       }}
     >
-      {mood === 'party' ? <Confetti /> : null}
       <ellipse data-part="foot" cx="76" cy="190" rx="16" ry="7" fill={AMBER} />
       <ellipse data-part="foot" cx="124" cy="190" rx="16" ry="7" fill={AMBER} />
       <rect x="132" y="36" width="22" height="44" rx="6" fill={CHIMNEY} />
@@ -264,7 +208,6 @@ export const Mascot = ({ mood, size = 120, decorative = false }: MascotProps) =>
       <Eye side="left" mood={mood} bodyColor={body} clipId={`${id}-l`} />
       <Eye side="right" mood={mood} bodyColor={body} clipId={`${id}-r`} />
       <Mouth mood={mood} />
-      {mood === 'party' ? <PartyHat /> : null}
       {mood === 'sleepy' ? <Sleep /> : null}
       {mood === 'worried' ? <path d="M166 108 q-10 16 0 21 q10 -5 0 -21z" fill="#7cc7ff" /> : null}
       {mood === 'sad' ? <path d="M52 140 q-9 14 0 20 q9 -6 0 -20z" fill="#7cc7ff" /> : null}

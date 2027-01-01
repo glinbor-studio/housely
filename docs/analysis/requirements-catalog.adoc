@@ -18,7 +18,7 @@ In the app a flat is called a *home*.
 | FR-06 | Automatic, fair rotation every week, with any number of members and zones | High | Implemented
 | FR-07 | View the history by week, person and zone, as a list and as a month calendar | Medium | Implemented
 | FR-08 | Edit zones and members without losing the history: the change applies from the next week | Medium | Implemented
-| FR-09 | Button to open the Tricount expenses with a configurable link | Medium | Implemented
+| FR-09 | Button to open the Tricount expenses with a configurable link | Medium | Removed: replaced by the own expenses module
 | FR-10 | All members see the same state in real time | High | Implemented (https://github.com/glinbor-studio/housely/issues/21[#21])
 | FR-11 | Recover access: the owner releases a member whose device was lost, and that member joins again with the code | High | Implemented
 | FR-12 | Find your homes again from a new phone by signing in with Google, and move the homes joined without Google to an existing Google account | High | Implemented

@@ -16,8 +16,19 @@ const renderBanner = (props: Partial<Parameters<typeof SaveAccessBanner>[0]> = {
 describe('SaveAccessBanner', () => {
   it('invites housemates to keep their access, saying it is optional', () => {
     renderBanner()
-    expect(screen.getByText(/save your access/i)).toBeTruthy()
     expect(screen.getByText(/another phone/i)).toBeTruthy()
+    expect(screen.getByText(/optional/i)).toBeTruthy()
+  })
+
+  it('is short, and puts its buttons under the text so the text keeps the whole width on a phone', () => {
+    const { container } = render(
+      <SaveAccessBanner busy={false} error={null} onSave={vi.fn()} onDismiss={vi.fn()} />,
+    )
+    // Nothing in the action slot at the side of the alert: it squeezed the text into a thin column
+    expect(container.querySelector('.MuiAlert-action')).toBeNull()
+    const message = container.querySelector('.MuiAlert-message') as HTMLElement
+    expect(message.querySelectorAll('button')).toHaveLength(2)
+    expect(screen.getByText(/another phone/i).textContent!.length).toBeLessThanOrEqual(80)
   })
 
   it('links Google', async () => {

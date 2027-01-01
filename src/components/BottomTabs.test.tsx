@@ -40,4 +40,14 @@ describe('BottomTabs', () => {
     render(<BottomTabs value="week" onChange={() => {}} historyCount={0} />)
     expect(screen.getByRole('button', { name: /^history$/i })).toBeTruthy()
   })
+
+  it('slides a filled pill under the current section', () => {
+    const { container, rerender } = render(<BottomTabs value="week" onChange={() => {}} />)
+    const pill = () => container.querySelector('[data-pill]') as HTMLElement
+    expect(pill().style.transform).toBe('translateX(0%)')
+    rerender(<BottomTabs value="expenses" onChange={() => {}} />)
+    // Each section is a fifth of the bar: the pill moves three of its own widths to the fourth one
+    expect(pill().style.transform).toBe('translateX(300%)')
+    expect(pill().getAttribute('aria-hidden')).toBe('true')
+  })
 })

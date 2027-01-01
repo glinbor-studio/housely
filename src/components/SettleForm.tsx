@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
-import { Alert, Avatar, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
 import { AnimatePresence, m } from 'motion/react'
+import { FADE } from '../motion'
 import { MAX_NOTE, validateSettlement, type Settlement } from '../domain/settlements'
 import type { MessageKey } from '../i18n/i18n'
-import { readableOn } from '../domain/color'
 import { formatDay } from '../domain/dates'
 import { weekEndDate } from '../domain/history'
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
@@ -12,6 +12,10 @@ import { useTranslation } from '../i18n/useTranslation'
 import { ArrowRightIcon, SuitcaseIcon, SwapIcon } from './icons'
 import { WeekCalendar, type PickableCleaning } from './WeekCalendar'
 import { ZoneIcon } from './ZoneIcon'
+import { RADIUS } from '../theme'
+import { PersonAvatar } from './PersonAvatar'
+import { SIZE } from '../theme'
+import { FormActions } from './FormActions'
 
 // What the person chose. Who recorded it and which zone it is are added by the screen.
 export type SettleInput = Pick<Settlement, 'kind' | 'tookWeek' | 'tookZone' | 'note'>
@@ -51,8 +55,6 @@ const STEPS: Record<'madeUp' | 'away', Step[]> = {
 const KINDS: Array<'madeUp' | 'away'> = ['madeUp', 'away']
 
 const KIND_ICONS = { madeUp: SwapIcon, away: SuitcaseIcon }
-
-const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const
 
 // How long the week that was pressed stays highlighted before the next step (ms)
 const PICK_DELAY = 350
@@ -168,7 +170,7 @@ export const SettleForm = ({
           initial={{ opacity: 0, x: direction * 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: direction * -24 }}
-          transition={SPRING}
+          transition={FADE}
         >
           {step === 'kind' ? (
             <Stack spacing={2}>
@@ -255,18 +257,7 @@ export const SettleForm = ({
                       <ZoneIcon zone={item.zone} color="action" aria-hidden="true" />
                       <Typography sx={{ fontWeight: 700, flexGrow: 1 }}>{item.zone}</Typography>
                       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                        <Avatar
-                          aria-hidden="true"
-                          sx={{
-                            width: 28,
-                            height: 28,
-                            fontSize: 14,
-                            bgcolor: color,
-                            color: readableOn(color),
-                          }}
-                        >
-                          {name.charAt(0).toUpperCase()}
-                        </Avatar>
+                        <PersonAvatar name={name} color={color} size={SIZE.avatarSm} />
                         <Typography variant="body2" aria-hidden="true">
                           {name}
                         </Typography>
@@ -311,12 +302,11 @@ export const SettleForm = ({
                 </Alert>
               ) : null}
               {error ? <Alert severity="error">{error}</Alert> : null}
-              <Stack direction="row" spacing={1}>
-                <Button onClick={onCancel}>{t('common.cancel')}</Button>
+              <FormActions backLabel={t('common.cancel')} onBack={onCancel}>
                 <Button variant="contained" disabled={busy} onClick={save}>
                   {busy ? t('common.saving') : t('settle.save')}
                 </Button>
-              </Stack>
+              </FormActions>
             </Stack>
           )}
         </m.div>
@@ -332,7 +322,7 @@ const cardSx = {
   gap: 2,
   p: 1.5,
   border: 2,
-  borderRadius: 2,
+  borderRadius: `${RADIUS.medium}px`,
   borderColor: 'divider',
   bgcolor: 'transparent',
   color: 'text.primary',

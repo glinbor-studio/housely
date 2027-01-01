@@ -25,6 +25,7 @@ const setup = ({
   takeovers = [] as Takeover[],
   view = 'calendar' as 'calendar' | 'list',
   rotation = layouts,
+  joinedOn = {} as Record<string, string>,
 } = {}) => {
   const weeks = buildHistory({
     layouts: rotation,
@@ -33,6 +34,7 @@ const setup = ({
     takeovers,
     currentWeek: 1,
     startDate: '2026-10-12',
+    joinedOn,
   })
   render(
     <HistoryView
@@ -203,10 +205,44 @@ describe('HistoryView settling', () => {
     })
   })
 
+  it('does not ask anybody to settle a week before they joined, and says so in the list', async () => {
+    // Ben joined on the day week 1 started: the Bathroom of week 0 was not his yet
+    setup({ joinedOn: { m1: '2026-10-19' }, currentMemberId: 'm1' })
+    const missed = screen.getByRole('region', { name: 'Cleanings nobody did' })
+    expect(within(missed).queryByText('Bathroom')).toBeNull()
+    expect(within(missed).getByText('Kitchen')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: /^list$/i }))
+    expect(screen.getByText('Before joining')).toBeTruthy()
+  })
+
+  it('keeps the title of the missed cleanings on one line: sharing the list is a button with its icon', () => {
+    setup()
+    const share = screen.getByRole('button', { name: 'Share list' })
+    expect(share.textContent).toBe('')
+  })
+
+  it('draws the cleanings done as quiet outlined marks, and the missed ones filled, which need a look', async () => {
+    setup({
+      completions: [{ weekIndex: 0, zone: 'Kitchen', memberId: 'm0', doneAt: '2026-10-14' }],
+      view: 'list',
+    })
+    const done = screen.getByText(/^Done/).closest('.MuiChip-root')!
+    expect(done.className).toContain('MuiChip-outlined')
+    const missed = screen.getAllByText('Missed')[0].closest('.MuiChip-root')!
+    expect(missed.className).toContain('MuiChip-filled')
+  })
+
   it('does not paint "Yours" in red: red says error, and this only says whose turn it is', () => {
     setup()
     const chip = screen.getByText('Yours').closest('.MuiChip-root')
     expect(chip?.className).not.toContain('MuiChip-colorError')
+  })
+
+  it('marks your missed zones with "Yours" and their button only: no colored edge on the row', () => {
+    setup()
+    const row = screen.getByText('Yours').closest('[data-missed]') as HTMLElement
+    expect(row).toBeTruthy()
+    expect(getComputedStyle(row).borderLeftStyle).not.toBe('solid')
   })
 
   it('says how a zone was settled in the line of the zone, not in a pill that wraps', () => {

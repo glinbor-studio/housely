@@ -1,4 +1,4 @@
-import { MIN_TOUCH_TARGET } from '../theme'
+import { MIN_TOUCH_TARGET, RADIUS } from '../theme'
 import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
@@ -147,10 +147,10 @@ export const StartWeekPreview = ({ value, onChange }: StartWeekPreviewProps) => 
                       bgcolor: inFirstWeek
                         ? (theme) => alpha(theme.palette.primary.main, 0.16)
                         : (theme) => alpha(theme.palette.primary.main, rowTint),
-                      borderTopLeftRadius: inFirstWeek && bandStart ? 24 : 0,
-                      borderBottomLeftRadius: inFirstWeek && bandStart ? 24 : 0,
-                      borderTopRightRadius: inFirstWeek && bandEnd ? 24 : 0,
-                      borderBottomRightRadius: inFirstWeek && bandEnd ? 24 : 0,
+                      borderTopLeftRadius: inFirstWeek && bandStart ? `${RADIUS.medium}px` : 0,
+                      borderBottomLeftRadius: inFirstWeek && bandStart ? `${RADIUS.medium}px` : 0,
+                      borderTopRightRadius: inFirstWeek && bandEnd ? `${RADIUS.medium}px` : 0,
+                      borderBottomRightRadius: inFirstWeek && bandEnd ? `${RADIUS.medium}px` : 0,
                       // A thin gap where the week begins and ends: the next week does not run into it
                       borderLeft: inFirstWeek && bandStart ? '2px solid transparent' : 0,
                       borderRight: inFirstWeek && bandEnd ? '2px solid transparent' : 0,
@@ -173,7 +173,7 @@ export const StartWeekPreview = ({ value, onChange }: StartWeekPreviewProps) => 
                         border: 2,
                         borderStyle: isNextStart ? 'dashed' : 'solid',
                         borderColor: isStart || isNextStart ? 'primary.main' : 'transparent',
-                        borderRadius: 6,
+                        borderRadius: `${RADIUS.medium}px`,
                         bgcolor: isStart ? 'primary.main' : 'transparent',
                         color: isStart
                           ? 'primary.contrastText'

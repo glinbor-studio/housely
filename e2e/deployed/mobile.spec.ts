@@ -16,7 +16,11 @@ test('is installable: valid manifest, reachable icons, iOS tags and a service wo
 
   const appleIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
   expect((await request.get(appleIcon ?? '')).ok()).toBe(true)
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', /#[0-9a-f]{6}/i)
+  // One for the light and one for the dark mode
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2)
+  for (const meta of await page.locator('meta[name="theme-color"]').all()) {
+    await expect(meta).toHaveAttribute('content', /#[0-9a-f]{6}/i)
+  }
   await expect(page.locator('meta[name="apple-mobile-web-app-capable"]')).toHaveAttribute(
     'content',
     'yes',

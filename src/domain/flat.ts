@@ -1,4 +1,5 @@
 import { toIsoDate } from './completions'
+import { isValidIsoDate } from './dates'
 
 export interface FlatDraft {
   name: string
@@ -40,12 +41,17 @@ export const validateFlatName = (name: string): string[] => {
 const hasDuplicates = (values: string[]): boolean =>
   new Set(values.map((value) => value.toLowerCase())).size !== values.length
 
-const isValidIsoDate = (value: string): boolean => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match) return false
-  const [year, month, day] = match.slice(1).map(Number)
-  const date = new Date(year, month - 1, day)
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+// The rows of a form that repeat a name written in an earlier row (case and spaces ignored), so the error
+// can go on the field that repeats it. Empty rows never count.
+export const repeatedRows = (values: string[]): number[] => {
+  const seen = new Set<string>()
+  return values.flatMap((value, index) => {
+    const key = cleanText(value).toLowerCase()
+    if (key === '') return []
+    if (seen.has(key)) return [index]
+    seen.add(key)
+    return []
+  })
 }
 
 // Returns error codes (never user-facing text) so the UI can localize them.

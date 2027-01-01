@@ -1,8 +1,8 @@
-import { MIN_TOUCH_TARGET, SIZE } from '../theme'
+import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
-import { BalanceBars, PaymentFlows, Person } from './ExpenseCharts'
+import { BalanceBars, PaymentFlows } from './ExpenseCharts'
 import { ShareButton } from './ShareButton'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import {
   Alert,
   Box,
@@ -15,6 +15,7 @@ import {
   Typography,
 } from '@mui/material'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { formatDay } from '../domain/dates'
 import { balances, settlementPayments, type Expense, type Payment } from '../domain/expenses'
 import { formatEuros } from '../domain/money'
@@ -22,7 +23,8 @@ import { useTranslation } from '../i18n/useTranslation'
 import { EmptyState } from './EmptyState'
 import { ExpenseForm, type ExpenseDraft } from './ExpenseForm'
 import { useLayer, type LayerProps } from './useLayer'
-import { ArrowRightIcon, CheckIcon, EditIcon, ReceiptArrowsIcon, TrashIcon } from './icons'
+import { ArrowRightIcon, EditIcon, TrashIcon } from './icons'
+import { PersonAvatar } from './PersonAvatar'
 
 interface ExpensesViewProps extends LayerProps {
   expenses: Expense[]
@@ -32,8 +34,6 @@ interface ExpensesViewProps extends LayerProps {
   today: string
   busy: boolean
   error: string | null
-  // Below everything and small: the link to Tricount, for the people who still use it
-  footer: ReactNode
   // When set, the shared summary mentions the closing date of the period
   periodCloseDate?: string
   flatName?: string
@@ -50,7 +50,7 @@ type Mode = { kind: 'list' } | { kind: 'adding' } | { kind: 'editing'; expense: 
 const MAX_EXPENSES_SHOWN = 4
 
 // The expenses of the flat. The first thing is where the person stands; then who owes whom, the payments
-// that settle it, and every expense. Tricount is only a small link at the very bottom.
+// that settle it, and every expense.
 export const ExpensesView = ({
   expenses,
   people,
@@ -58,7 +58,6 @@ export const ExpensesView = ({
   today,
   busy,
   error,
-  footer,
   periodCloseDate,
   flatName,
   onAdd,
@@ -138,70 +137,25 @@ export const ExpensesView = ({
 
   return (
     <Stack spacing={3}>
-      <Typography
-        variant="h5"
-        component="h2"
-        sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-      >
-        <ReceiptArrowsIcon colored aria-hidden="true" sx={{ fontSize: 32 }} />
+      <Typography variant="h5" component="h2">
         {t('expenses.title')}
       </Typography>
 
-      <Card
-        variant="outlined"
-        data-standing={standing}
-        sx={{
-          borderColor:
-            standing === 'owed' ? 'success.main' : standing === 'owe' ? 'error.main' : 'divider',
-          borderWidth: 2,
-        }}
-      >
-        <CardContent>
-          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-            <Box
-              aria-hidden="true"
-              sx={{
-                width: SIZE.hero,
-                height: SIZE.hero,
-                flexShrink: 0,
-                borderRadius: '50%',
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor:
-                  standing === 'owed'
-                    ? 'success.main'
-                    : standing === 'owe'
-                      ? 'error.main'
-                      : 'primary.main',
-                color:
-                  standing === 'owed'
-                    ? 'success.contrastText'
-                    : standing === 'owe'
-                      ? 'error.contrastText'
-                      : 'primary.contrastText',
-              }}
+      {/* Where the person stands, in one line: the amount says it in its color and in words */}
+      <Card data-standing={standing}>
+        <CardContent sx={{ '&:last-child': { pb: 2 } }}>
+          <Typography variant="body2" color="text.secondary">
+            {t(`expenses.hero.${standing}` as const)}
+          </Typography>
+          {standing === 'owed' || standing === 'owe' ? (
+            <Typography
+              variant="h4"
+              component="p"
+              sx={{ color: standing === 'owed' ? 'success.main' : 'error.main' }}
             >
-              {standing === 'owed' ? (
-                <ArrowRightIcon sx={{ transform: 'rotate(-90deg)', fontSize: 32 }} />
-              ) : standing === 'owe' ? (
-                <ArrowRightIcon sx={{ transform: 'rotate(90deg)', fontSize: 32 }} />
-              ) : standing === 'even' ? (
-                <CheckIcon sx={{ fontSize: 32 }} />
-              ) : (
-                <ReceiptArrowsIcon sx={{ fontSize: 32 }} />
-              )}
-            </Box>
-            <Box>
-              <Typography color="text.secondary">
-                {t(`expenses.hero.${standing}` as const)}
-              </Typography>
-              {standing === 'owed' || standing === 'owe' ? (
-                <Typography variant="h4" component="p" sx={{ fontWeight: 800, lineHeight: 1.1 }}>
-                  {euros(Math.abs(mine))}
-                </Typography>
-              ) : null}
-            </Box>
-          </Stack>
+              {euros(Math.abs(mine))}
+            </Typography>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -209,7 +163,6 @@ export const ExpensesView = ({
         <Button
           ref={focusAddButton}
           variant="contained"
-          size="large"
           fullWidth
           onClick={() => layers.open('expense:new')}
         >
@@ -289,14 +242,9 @@ export const ExpensesView = ({
                   key={expense.id}
                   component={m.li}
                   data-expense={expense.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 260,
-                    damping: 24,
-                    delay: index * 0.04,
-                  }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={FADE}
                   sx={{
                     py: 1.5,
                     borderTop: index === 0 ? 0 : 1,
@@ -311,7 +259,7 @@ export const ExpensesView = ({
                           width: SIZE.avatarMd,
                           height: SIZE.avatarMd,
                           flexShrink: 0,
-                          borderRadius: 2,
+                          borderRadius: `${RADIUS.medium}px`,
                           display: 'grid',
                           placeItems: 'center',
                           bgcolor: 'action.hover',
@@ -322,7 +270,7 @@ export const ExpensesView = ({
                       </Box>
                     ) : (
                       // Who paid, in their color: it is told at a glance when going down the list
-                      <Person
+                      <PersonAvatar
                         name={nameOf(expense.paidBy)}
                         color={colorOf(expense.paidBy)}
                         size={SIZE.avatarMd}
@@ -348,9 +296,7 @@ export const ExpensesView = ({
                       </Typography>
                     </Box>
                     <Stack sx={{ alignItems: 'flex-end' }}>
-                      <Typography
-                        sx={{ fontWeight: 800, color: isPayment ? 'text.primary' : 'error.main' }}
-                      >
+                      <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                         {euros(expense.amountCents)}
                       </Typography>
                       {own ? (
@@ -420,7 +366,6 @@ export const ExpensesView = ({
       {error && mode.kind === 'list' ? <Alert severity="error">{error}</Alert> : null}
 
       <Divider />
-      <Box>{footer}</Box>
     </Stack>
   )
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 
 interface AppearProps {
   children: ReactNode
@@ -11,11 +12,7 @@ interface AppearProps {
 // tabs. Reduced motion is honored by the MotionConfig of the app.
 export const Appear = ({ children, enabled = true }: AppearProps) =>
   enabled ? (
-    <m.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-    >
+    <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
       {children}
     </m.div>
   ) : (

@@ -8,7 +8,13 @@ const android =
 const desktopMac =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15'
 
-const base = { platform: 'iPhone', maxTouchPoints: 5, standalone: false, dismissed: false }
+const base = {
+  platform: 'iPhone',
+  maxTouchPoints: 5,
+  standalone: false,
+  dismissed: false,
+  otherSuggestion: false,
+}
 
 describe('shouldSuggestInstall', () => {
   it('suggests it on an iPhone browsing in Safari', () => {
@@ -28,6 +34,10 @@ describe('shouldSuggestInstall', () => {
 
   it('does not suggest it once the app is installed', () => {
     expect(shouldSuggestInstall({ ...base, userAgent: iphone, standalone: true })).toBe(false)
+  })
+
+  it('waits while the app suggests saving the access with Google: one suggestion at a time', () => {
+    expect(shouldSuggestInstall({ ...base, userAgent: iphone, otherSuggestion: true })).toBe(false)
   })
 
   it('does not suggest it after the person dismissed it', () => {

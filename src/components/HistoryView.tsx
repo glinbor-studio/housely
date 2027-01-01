@@ -17,9 +17,16 @@ import {
   Typography,
 } from '@mui/material'
 import { AnimatePresence, m } from 'motion/react'
+import { FADE } from '../motion'
 import { Appear } from './Appear'
 import type { CalendarCompletion } from '../domain/calendar'
-import { weekEndDate, type HistoryWeek, type PersonStats, type ZoneStats } from '../domain/history'
+import {
+  isMissed,
+  weekEndDate,
+  type HistoryWeek,
+  type PersonStats,
+  type ZoneStats,
+} from '../domain/history'
 import { useTranslation } from '../i18n/useTranslation'
 import { MonthCalendar } from './MonthCalendar'
 import { formatDay } from '../domain/dates'
@@ -105,9 +112,8 @@ const HistoryList = ({
   const day = (iso: string) => formatDay(iso, locale)
   const [shown, setShown] = useState(WEEKS_SHOWN)
 
-  return weeks.length === 0 ? (
-    <EmptyState text={t('history.empty')} />
-  ) : (
+  // HistoryView already shows the empty state when there are no weeks
+  return (
     <Stack spacing={3}>
       <Stack spacing={1}>
         <Typography variant="h6" component="h2">
@@ -176,7 +182,7 @@ const HistoryList = ({
                 variant="determinate"
                 value={zone.assigned > 0 ? Math.round((zone.done / zone.assigned) * 100) : 0}
                 aria-label={t('history.progress', { done: zone.done, assigned: zone.assigned })}
-                sx={{ height: 8, borderRadius: 4 }}
+                sx={{ height: 8 }}
               />
             </Stack>
           ))}
@@ -203,7 +209,7 @@ const HistoryList = ({
                     <Typography
                       variant="subtitle1"
                       component="h3"
-                      sx={{ fontWeight: 800, flexGrow: 1 }}
+                      sx={{ fontWeight: 700, flexGrow: 1 }}
                     >
                       {t('history.weekOf', {
                         date: day(week.startsOn),
@@ -216,8 +222,7 @@ const HistoryList = ({
                   </Stack>
                   {week.entries.map((entry) => {
                     const { settlement } = entry
-                    const missed =
-                      entry.doneAt === null && !settlement && week.weekIndex < currentWeek
+                    const missed = isMissed(entry, week.weekIndex, currentWeek)
                     return (
                       <Stack key={entry.zone} spacing={1}>
                         <Stack
@@ -245,6 +250,7 @@ const HistoryList = ({
                             <Chip
                               size="small"
                               color="success"
+                              variant="outlined"
                               label={t('week.done', { date: day(entry.doneAt) })}
                             />
                           ) : settlement ? (
@@ -253,6 +259,12 @@ const HistoryList = ({
                               color={settlement.kind === 'away' ? 'default' : 'success'}
                               variant="outlined"
                               label={settlementLabel(t, names, settlement, day, weekStart)}
+                            />
+                          ) : entry.beforeJoining ? (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label={t('history.beforeJoining')}
                             />
                           ) : missed ? (
                             <Chip size="small" color="warning" label={t('history.missed')} />
@@ -323,9 +335,7 @@ const SettleSection = ({
   const [debtFreeLayer, setDebtFreeLayer] = useState<string | null>(null)
 
   const rows = weeks.flatMap((week) => week.entries.map((entry) => ({ week, entry })))
-  const missed = rows.filter(
-    ({ week, entry }) => entry.doneAt === null && !entry.settlement && week.weekIndex < currentWeek,
-  )
+  const missed = rows.filter(({ week, entry }) => isMissed(entry, week.weekIndex, currentWeek))
   const settled = rows.filter(({ entry }) => entry.settlement !== undefined)
   const MAX_SETTLE_SHOWN = 4
   const [showAllMissed, setShowAllMissed] = useState(false)
@@ -361,7 +371,7 @@ const SettleSection = ({
             <Typography variant="h6" component="h3">
               {t('settle.section')}
             </Typography>
-            <ShareButton message={shameMessage} label={t('whatsapp.shame.share')} size="small" />
+            <ShareButton message={shameMessage} label={t('whatsapp.shame.share')} iconOnly />
           </Stack>
           {visibleMissed.map(({ week, entry }, index) => {
             const layerKey = settleLayer(week.weekIndex, entry.zone)
@@ -371,14 +381,9 @@ const SettleSection = ({
               <Appear key={`${week.weekIndex}_${entry.zone}`} enabled={index >= MAX_SETTLE_SHOWN}>
                 <Stack
                   spacing={1}
-                  // The zones of the person stand out with a red edge and "Yours"; the others stay quiet
-                  sx={{
-                    borderLeft: 4,
-                    borderColor:
-                      entry.memberId === settle.currentMemberId ? 'error.main' : 'transparent',
-                    pl: 1.5,
-                    py: 0.5,
-                  }}
+                  data-missed=""
+                  // The zones of the person say "Yours" and have the button; the others stay quiet
+                  sx={{ py: 0.5 }}
                 >
                   <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                     <ZoneIcon zone={entry.zone} color="action" />
@@ -441,10 +446,10 @@ const SettleSection = ({
                         {debtFreeLayer === layerKey ? (
                           <m.div
                             key="free"
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
                             exit={{ opacity: 0, y: -8 }}
-                            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                            transition={FADE}
                           >
                             <Stack spacing={1}>
                               <Typography color="success.main" sx={{ fontWeight: 600 }}>
@@ -470,10 +475,10 @@ const SettleSection = ({
                         ) : (
                           <m.div
                             key="form"
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
                             exit={{ opacity: 0, y: -8 }}
-                            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                            transition={FADE}
                           >
                             <SettleForm
                               zone={entry.zone}
@@ -562,15 +567,10 @@ const SettleSection = ({
                       {/* How it was settled is a line of its own: inside a pill it wrapped on narrow phones */}
                       <Typography
                         variant="body2"
-                        sx={(theme) => ({
+                        sx={{
                           fontWeight: 600,
-                          color:
-                            settlement.kind === 'away'
-                              ? theme.palette.text.secondary
-                              : theme.palette.mode === 'dark'
-                                ? theme.palette.success.light
-                                : theme.palette.success.dark,
-                        })}
+                          color: settlement.kind === 'away' ? 'text.secondary' : 'success.main',
+                        }}
                       >
                         {settlementLabel(t, names, settlement, day, weekStart)}
                       </Typography>
@@ -691,7 +691,6 @@ export const HistoryView = ({
               )}
               today={today}
               rotationStart={weekStart(0)}
-              currentWeekOnly
             />
             {settle ? (
               <SettleSection

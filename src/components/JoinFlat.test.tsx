@@ -15,6 +15,22 @@ const takenBy = { '#1976d2': 'Ana', '#388e3c': 'Ben', '#f57c00': 'Carl' }
 const noop = () => {}
 
 describe('JoinFlat', () => {
+  it('places Back and Continue like every form of the app', () => {
+    render(
+      <JoinFlat
+        candidates={null}
+        busy={false}
+        error={null}
+        onFind={noop}
+        onPick={noop}
+        onBack={noop}
+      />,
+    )
+    expect(
+      screen.getByRole('button', { name: /continue/i }).closest('[data-form-actions]'),
+    ).toBeTruthy()
+  })
+
   it('asks for the invite code first', async () => {
     const onFind = vi.fn()
     render(
@@ -139,6 +155,8 @@ describe('JoinFlat', () => {
       />,
     )
     expect(screen.getByText(/already taken/i)).toBeTruthy()
+    // Nobody is left to choose: the question would have no answer under it
+    expect(screen.queryByText('Who are you?')).toBeNull()
   })
 
   it('shows an error and goes back', async () => {

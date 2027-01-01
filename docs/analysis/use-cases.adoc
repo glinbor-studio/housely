@@ -21,7 +21,7 @@
 == UC-05 Manage expenses (FR-14). A member adds an expense: what it was for, the amount, who paid and who it is split between.. The system computes the balances and the payments that settle everything up.. A member records a payment between two people; the balances change.
 *Alternative:* the author edits or deletes an expense. When the reset date comes, the owner settles and the expenses start again.
 
-== UC-06 Check Tricount (FR-09). The flatmate presses the Tricount button.. The system opens the home's configured link.
+== UC-06 Check Tricount (FR-09). Removed: the expenses of the home are kept in the Expenses tab.
 
 == UC-07 Recover access (FR-11, FR-12). With Google: the person signs in again on the new phone and their homes come back.. Without Google: the owner releases their name, and the person joins again with the code, keeping what they cleaned.
 *Alternative:* a flatmate who joined without Google signs in to an existing Google account: their homes move to it.

@@ -1,5 +1,5 @@
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
-import { MIN_TOUCH_TARGET, SIZE } from '../theme'
+import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
@@ -20,10 +20,8 @@ interface MonthCalendarProps {
   // Local calendar date of today, YYYY-MM-DD
   today: string
   // Start of the rotation, YYYY-MM-DD: the week of the cleaning cycle that today is in is shaded, and
-  // that week starts on this day of the week, not on Monday. Without it the row of today is shaded.
-  rotationStart?: string
-  // When true, only shade the current rotation week; skip alternating tints for other weeks.
-  currentWeekOnly?: boolean
+  // that week starts on this day of the week, not on Monday
+  rotationStart: string
 }
 
 const MAX_MARKS = 3
@@ -48,7 +46,6 @@ export const MonthCalendar = ({
   people,
   today,
   rotationStart,
-  currentWeekOnly = false,
 }: MonthCalendarProps) => {
   const { t, locale } = useTranslation()
   const [shown, setShown] = useState<YearMonth>(() => monthOf(today))
@@ -70,18 +67,8 @@ export const MonthCalendar = ({
   const describe = (entries: { memberId: string; zone: string }[]): string =>
     entries.map((entry) => `${person(entry.memberId).name} (${entry.zone})`).join(', ')
   const detail = month.weeks.flat().find((day) => day.date === selected)
-  const currentCycle = rotationStart ? rotationWeekStart(rotationStart, today) : null
+  const currentCycle = rotationWeekStart(rotationStart, today)
   const currentCycleEnd = currentCycle ? weekEndDate(currentCycle, 0) : null
-
-  // Rotation week index for a date, used to alternate week band tints
-  const rotationWeekIdx = (date: string): number | null => {
-    if (!rotationStart) return null
-    const ws = rotationWeekStart(rotationStart, date)
-    if (!ws) return null
-    const [sy, sm, sd] = rotationStart.split('-').map(Number)
-    const [wy, wm, wd] = ws.split('-').map(Number)
-    return Math.round((Date.UTC(wy, wm - 1, wd) - Date.UTC(sy, sm - 1, sd)) / 86_400_000) / 7
-  }
 
   return (
     <Stack spacing={2}>
@@ -149,35 +136,16 @@ export const MonthCalendar = ({
         </Box>
         <Box component="tbody">
           {month.weeks.map((week) => (
-            <Box
-              key={week[0].date}
-              component="tr"
-              sx={
-                !rotationStart && week.some((d) => d.isToday)
-                  ? {
-                      bgcolor: (theme) => alpha(theme.palette.primary.main, 0.14),
-                      borderRadius: 2,
-                    }
-                  : undefined
-              }
-            >
+            <Box key={week[0].date} component="tr">
               {week.map((day) => {
-                // Current rotation week: strong tint; alternating even/odd for other weeks
-                const rotIdx = currentWeekOnly ? null : rotationWeekIdx(day.date)
+                // Only the week of the cleaning cycle of today is shaded
                 const inCycle =
                   currentCycle !== null &&
                   currentCycleEnd !== null &&
                   day.date >= currentCycle &&
                   day.date <= currentCycleEnd
-                // Band rounded corners: for all weeks when alternating, only current when currentWeekOnly
-                const dayRotStart =
-                  !currentWeekOnly && rotationStart
-                    ? rotationWeekStart(rotationStart, day.date)
-                    : null
-                const dayRotEnd = dayRotStart ? weekEndDate(dayRotStart, 0) : null
-                const bandStart = inCycle ? day.date === currentCycle : day.date === dayRotStart
-                const bandEnd = inCycle ? day.date === currentCycleEnd : day.date === dayRotEnd
-                const hasAnyBand = inCycle || rotIdx !== null
+                const bandStart = inCycle && day.date === currentCycle
+                const bandEnd = inCycle && day.date === currentCycleEnd
                 const label =
                   day.entries.length > 0
                     ? `${longDate(day.date)}: ${describe(day.entries)}`
@@ -191,18 +159,14 @@ export const MonthCalendar = ({
                       verticalAlign: 'top',
                       bgcolor: inCycle
                         ? (theme) => alpha(theme.palette.primary.main, 0.14)
-                        : rotIdx !== null && rotIdx % 2 === 0
-                          ? (theme) => alpha(theme.palette.primary.main, 0.07)
-                          : rotIdx !== null
-                            ? (theme) => alpha(theme.palette.primary.main, 0.03)
-                            : 'transparent',
-                      borderTopLeftRadius: hasAnyBand && bandStart ? 16 : 0,
-                      borderBottomLeftRadius: hasAnyBand && bandStart ? 16 : 0,
-                      borderTopRightRadius: hasAnyBand && bandEnd ? 16 : 0,
-                      borderBottomRightRadius: hasAnyBand && bandEnd ? 16 : 0,
+                        : 'transparent',
+                      borderTopLeftRadius: bandStart ? `${RADIUS.medium}px` : 0,
+                      borderBottomLeftRadius: bandStart ? `${RADIUS.medium}px` : 0,
+                      borderTopRightRadius: bandEnd ? `${RADIUS.medium}px` : 0,
+                      borderBottomRightRadius: bandEnd ? `${RADIUS.medium}px` : 0,
                       // A thin gap where the week begins and ends: the next week does not run into it
-                      borderLeft: hasAnyBand && bandStart ? '2px solid transparent' : 0,
-                      borderRight: hasAnyBand && bandEnd ? '2px solid transparent' : 0,
+                      borderLeft: bandStart ? '2px solid transparent' : 0,
+                      borderRight: bandEnd ? '2px solid transparent' : 0,
                       backgroundClip: 'padding-box',
                     }}
                   >
@@ -223,7 +187,7 @@ export const MonthCalendar = ({
                         border: 2,
                         borderColor:
                           day.isToday || selected === day.date ? 'primary.main' : 'transparent',
-                        borderRadius: 3,
+                        borderRadius: `${RADIUS.medium}px`,
                         bgcolor: 'transparent',
                         color: day.inMonth ? 'text.primary' : 'text.secondary',
                         font: 'inherit',
@@ -259,7 +223,7 @@ export const MonthCalendar = ({
                                 display: 'grid',
                                 placeItems: 'center',
                                 fontSize: 10,
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 bgcolor: color,
                                 color: readableOn(color),
                               }}
@@ -269,7 +233,7 @@ export const MonthCalendar = ({
                           )
                         })}
                         {day.entries.length > MAX_MARKS ? (
-                          <Box component="span" sx={{ fontSize: 10, fontWeight: 800 }}>
+                          <Box component="span" sx={{ fontSize: 10, fontWeight: 700 }}>
                             {`+${day.entries.length - MAX_MARKS}`}
                           </Box>
                         ) : null}
@@ -285,7 +249,7 @@ export const MonthCalendar = ({
 
       {detail ? (
         <Stack component="section" role="region" aria-label={longDate(detail.date)} spacing={1}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {longDate(detail.date)}
           </Typography>
           {detail.entries.length === 0 ? (
