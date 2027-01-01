@@ -155,6 +155,8 @@ describe('JoinFlat', () => {
       />,
     )
     expect(screen.getByText(/already taken/i)).toBeTruthy()
+    // Nobody is left to choose: the question would have no answer under it
+    expect(screen.queryByText('Who are you?')).toBeNull()
   })
 
   it('shows an error and goes back', async () => {

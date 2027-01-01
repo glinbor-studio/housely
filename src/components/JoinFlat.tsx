@@ -69,7 +69,10 @@ export const JoinFlat = ({
           {flatName ? (
             <Typography variant="h6">{t('join.joining', { name: flatName })}</Typography>
           ) : null}
-          <Typography>{chosen === null ? t('join.who') : t('join.color')}</Typography>
+          {/* With every name taken there is nobody to choose: the question would have no answer */}
+          {chosen === null && candidates.length === 0 ? null : (
+            <Typography>{chosen === null ? t('join.who') : t('join.color')}</Typography>
+          )}
           {chosen !== null ? (
             <Stack spacing={2}>
               <ColorPicker
