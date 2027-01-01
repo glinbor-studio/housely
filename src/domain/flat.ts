@@ -41,6 +41,19 @@ export const validateFlatName = (name: string): string[] => {
 const hasDuplicates = (values: string[]): boolean =>
   new Set(values.map((value) => value.toLowerCase())).size !== values.length
 
+// The rows of a form that repeat a name written in an earlier row (case and spaces ignored), so the error
+// can go on the field that repeats it. Empty rows never count.
+export const repeatedRows = (values: string[]): number[] => {
+  const seen = new Set<string>()
+  return values.flatMap((value, index) => {
+    const key = cleanText(value).toLowerCase()
+    if (key === '') return []
+    if (seen.has(key)) return [index]
+    seen.add(key)
+    return []
+  })
+}
+
 // Returns error codes (never user-facing text) so the UI can localize them.
 export const validateDraft = (draft: FlatDraft): string[] => {
   const errors: string[] = []

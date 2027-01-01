@@ -34,6 +34,19 @@ const fillPeople = async () => {
 }
 
 describe('CreateFlatForm', () => {
+  it('marks a repeated name on its own field, not in a box below', async () => {
+    setup()
+    await userEvent.type(screen.getByLabelText('Home name'), 'Flat')
+    await userEvent.click(screen.getByRole('button', { name: /^next$/i }))
+    await userEvent.type(screen.getByLabelText('Person 1'), 'Ana')
+    await userEvent.type(screen.getByLabelText('Person 2'), 'ana')
+    await userEvent.click(screen.getByRole('button', { name: /^next$/i }))
+    const second = screen.getByLabelText('Person 2')
+    expect(second.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByLabelText('Person 1').getAttribute('aria-invalid')).toBe('false')
+    expect(screen.getByText('Two people have the same name.').closest('.MuiAlert-root')).toBeNull()
+  })
+
   it('places Back and Next like every form of the app, with Next taking the rest of the row', () => {
     setup()
     const next = screen.getByRole('button', { name: /^next$/i })

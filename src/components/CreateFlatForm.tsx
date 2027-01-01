@@ -11,7 +11,7 @@ import {
 } from '@mui/material'
 import { m } from 'motion/react'
 import { FADE } from '../motion'
-import { normalizeDraft, validateDraft, type FlatDraft } from '../domain/flat'
+import { normalizeDraft, repeatedRows, validateDraft, type FlatDraft } from '../domain/flat'
 import { colorForPerson } from '../domain/palette'
 import { useTranslation } from '../i18n/useTranslation'
 import { ColorPicker } from './ColorPicker'
@@ -79,7 +79,13 @@ export const CreateFlatForm = ({
   const lastStep = step === STEPS - 1
   // The problems of the name show under the name; the others in the box below
   const nameErrors = errors.filter((code) => code.startsWith('flat-name'))
-  const otherErrors = errors.filter((code) => !code.startsWith('flat-name'))
+  // A repeated person or zone is marked on the field that repeats it
+  const repeatedPeople = errors.includes('members-duplicated') ? repeatedRows(members) : []
+  const repeatedZones = errors.includes('zones-duplicated') ? repeatedRows(zones) : []
+  const otherErrors = errors.filter(
+    (code) =>
+      !code.startsWith('flat-name') && code !== 'members-duplicated' && code !== 'zones-duplicated',
+  )
 
   const findProblems = (): { draft: FlatDraft; ownerName: string; problems: string[] } => {
     const draft = normalizeDraft({ name, members, zones, startDate })
@@ -175,6 +181,12 @@ export const CreateFlatForm = ({
                     size="small"
                     label={t('create.person', { n: index + 1 })}
                     value={member}
+                    error={repeatedPeople.includes(index)}
+                    helperText={
+                      repeatedPeople.includes(index)
+                        ? describeDraftError('members-duplicated')
+                        : undefined
+                    }
                     onChange={(event) => setMembers(replaceAt(members, index, event.target.value))}
                   />
                   <Button
@@ -212,6 +224,12 @@ export const CreateFlatForm = ({
                     size="small"
                     label={t('create.zone', { n: index + 1 })}
                     value={zone}
+                    error={repeatedZones.includes(index)}
+                    helperText={
+                      repeatedZones.includes(index)
+                        ? describeDraftError('zones-duplicated')
+                        : undefined
+                    }
                     onChange={(event) => setZones(replaceAt(zones, index, event.target.value))}
                   />
                   <Button
