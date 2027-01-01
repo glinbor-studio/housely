@@ -31,7 +31,7 @@ describe('ThisWeek', () => {
     expect(screen.getByText('Ben')).toBeTruthy()
   })
 
-  it('fills only the first button to mark a zone as done: the others are outlined, one tap each', () => {
+  it('marks a zone with one tap on the round button beside it, which says the zone', () => {
     renderWeek({
       assignments: [
         { zone: 'Kitchen', member: 'Ana' },
@@ -42,9 +42,36 @@ describe('ThisWeek', () => {
       completions: [{ weekIndex: 2, zone: 'Kitchen', member: 'Ana', doneAt: '2026-10-15' }],
     })
     const buttons = screen.getAllByRole('button', { name: /mark as done/i })
-    expect(buttons).toHaveLength(2)
-    expect(buttons[0].className).toContain('MuiButton-contained')
-    expect(buttons[1].className).toContain('MuiButton-outlined')
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Mark as done: Terrace',
+      'Mark as done: Hall',
+    ])
+    // A ring in the row, not a wide button under it: the list stays short
+    for (const button of buttons) expect(button.className).not.toContain('MuiButton-fullWidth')
+  })
+
+  it('puts the zones of the current person in their own block first, and the rest of the flat after', () => {
+    renderWeek({
+      assignments: [
+        { zone: 'Kitchen', member: 'Ana' },
+        { zone: 'Bathroom', member: 'Ben' },
+        { zone: 'Terrace', member: 'Ana' },
+      ],
+    })
+    const headings = screen.getAllByRole('heading').map((heading) => heading.textContent)
+    expect(headings).toEqual([
+      'Your zones',
+      'Kitchen',
+      'Terrace',
+      'The rest of the flat',
+      'Bathroom',
+    ])
+  })
+
+  it('paints the symbol of each zone in the color of the person who has it', () => {
+    const { container } = renderWeek({ colors: { Ana: '#1976d2', Ben: '#f57c00' } })
+    const tiles = [...container.querySelectorAll('[data-zone-tile]')]
+    expect(tiles.map((tile) => tile.getAttribute('data-zone-tile'))).toEqual(['#1976d2', '#f57c00'])
   })
 
   it('keeps the initial readable on the color of each person, light or dark', () => {
@@ -68,20 +95,22 @@ describe('ThisWeek', () => {
     )
   })
 
-  it('names each zone with a heading right under the title of the flat, no level skipped', () => {
+  it('names each block under the title of the flat and each zone under its block, no level skipped', () => {
     renderWeek()
-    expect(screen.getByRole('heading', { level: 2, name: 'Kitchen' })).toBeTruthy()
-    expect(screen.getByRole('heading', { level: 2, name: 'Bathroom' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Your zone' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'The rest of the flat' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Kitchen' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Bathroom' })).toBeTruthy()
   })
 
-  it('keeps the header compact: a small mascot with its line beside it, not in a speech bubble', () => {
+  it('shows the mascot at the bottom of the band, with what it says in a bubble beside it', () => {
     const { container } = renderWeek({ mascotBubble: 'Settle your debts!' })
-    expect(screen.queryByTestId('mascot-bubble')).toBeNull()
     expect(screen.getByText('Settle your debts!')).toBeTruthy()
     // The line alone, without the arrow that says it can be pressed (the e2e tests read it)
     expect(screen.getByTestId('mascot-line').textContent).toBe('Settle your debts!')
     const mascot = container.querySelector('svg[viewBox="0 0 200 200"]') as SVGElement
-    expect(Number(mascot.getAttribute('width'))).toBeLessThanOrEqual(56)
+    expect(Number(mascot.getAttribute('width'))).toBe(84)
+    expect(container.querySelector('[data-page-band]')?.contains(mascot)).toBe(true)
     const ring = screen.getByRole('progressbar')
     expect(getComputedStyle(ring).width).toBe('56px')
   })
