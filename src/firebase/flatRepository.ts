@@ -69,6 +69,8 @@ export interface MemberRecord {
   order: number
   // The person has Google linked, so they can be made owner without risk of losing the flat
   hasGoogle?: boolean
+  // The day the person first joined (YYYY-MM-DD); unknown for the people who joined before it was kept
+  joinedOn?: string
 }
 
 export interface CompletionRecord {
@@ -239,6 +241,8 @@ export const joinFlat = async (
     color?: string
     // The person already has Google linked when they join
     hasGoogle?: boolean
+    // The day they join, only the first time: somebody who comes back keeps the day they first came
+    joinedOn?: string
   },
 ): Promise<void> => {
   const flat = flatRef(db, input.flatId)
@@ -247,6 +251,7 @@ export const joinFlat = async (
     uid: input.uid,
     ...(input.color === undefined ? {} : { color: input.color }),
     ...(input.hasGoogle ? { hasGoogle: true } : {}),
+    ...(input.joinedOn === undefined ? {} : { joinedOn: input.joinedOn }),
   })
   batch.set(doc(flat, 'users', input.uid), { memberId: input.memberId })
   batch.set(doc(db, 'userFlats', input.uid, 'flats', input.flatId), {

@@ -216,6 +216,7 @@ export const en = {
   'history.progress': '{done} of {assigned} done',
   'history.missedCount': '{n} missed',
   'history.missed': 'Missed',
+  'history.beforeJoining': 'Before joining',
   'history.resting': 'Resting: {names}',
   'history.showOlder': 'Show older weeks',
   'history.showMore': 'Show {n} more',

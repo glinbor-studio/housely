@@ -22,6 +22,7 @@ import { openGoogle } from '../firebase/googleSignIn'
 import type { SavedFlat } from '../storage/session'
 import { describeError } from '../i18n/describeError'
 import { reportFirestoreError } from '../monitoring/errorReport'
+import { toIsoDate } from '../domain/completions'
 import { useTranslation } from '../i18n/useTranslation'
 
 interface OnboardingScreenProps {
@@ -162,6 +163,7 @@ export const OnboardingScreen = ({
   const pick = (memberId: string, color: string) =>
     run(async () => {
       if (found === null) return
+      const member = found.members.find((item) => item.id === memberId)
       await joinFlat(getFirebase().db, {
         flatId: found.flatId,
         memberId,
@@ -169,6 +171,7 @@ export const OnboardingScreen = ({
         flatName: found.flatName,
         color,
         hasGoogle: isGoogleUser(user),
+        joinedOn: member?.joinedOn === undefined ? toIsoDate(new Date()) : undefined,
       })
       onDone({ flatId: found.flatId, memberId, name: found.flatName })
     })

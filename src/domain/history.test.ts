@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildHistory,
+  isMissed,
   missedCounts,
   personStats,
   settledCleanings,
@@ -365,5 +366,47 @@ describe('making up with another cleaning', () => {
     // m1: the Kitchen of week 0 is excused, the Kitchen of week 2 is done, and the rest is theirs
     expect(of('m1')?.assigned).toBe(3)
     expect(of('m1')?.done).toBe(1)
+  })
+})
+
+describe('weeks before a person joined', () => {
+  // m1 joined on the Monday of week 1: week 0 was before they lived in the flat
+  const history = buildHistory({
+    layouts: [base],
+    completions: [],
+    currentWeek: 2,
+    startDate: '2026-10-12',
+    joinedOn: { m1: '2026-10-19' },
+  })
+
+  it('marks the zones of weeks that started before the person joined', () => {
+    const week0 = history.find((week) => week.weekIndex === 0)!
+    const week1 = history.find((week) => week.weekIndex === 1)!
+    expect(week0.entries.find((entry) => entry.memberId === 'm1')?.beforeJoining).toBe(true)
+    expect(week1.entries.find((entry) => entry.memberId === 'm1')?.beforeJoining).toBeUndefined()
+    expect(week0.entries.find((entry) => entry.memberId === 'm0')?.beforeJoining).toBeUndefined()
+  })
+
+  it('does not count them as cleanings the person owes, nor as missed by anybody', () => {
+    // Week 0: Living m0, Kitchen m1 (before joining), Bathroom m2. Week 1: Living m1, Kitchen m2, Bathroom m0
+    expect(missedCounts(history, 2, 'm1')).toEqual({ mine: 1, others: 4 })
+    expect(missedCounts(history, 2, 'm0')).toEqual({ mine: 2, others: 3 })
+    expect(isMissed(history.find((week) => week.weekIndex === 0)!.entries[1], 0, 2)).toBe(false)
+  })
+
+  it('leaves them out of the statistics of the person', () => {
+    const stats = Object.fromEntries(personStats(history, 2).map((row) => [row.memberId, row]))
+    // Weeks 1 and 2 are theirs (the current one still pending); week 0 is not
+    expect(stats.m1).toMatchObject({ assigned: 2, missed: 1 })
+  })
+
+  it('counts every week for the people whose joining date is not known, as before', () => {
+    const old = buildHistory({
+      layouts: [base],
+      completions: [],
+      currentWeek: 2,
+      startDate: '2026-10-12',
+    })
+    expect(missedCounts(old, 2, 'm1')).toEqual({ mine: 2, others: 4 })
   })
 })

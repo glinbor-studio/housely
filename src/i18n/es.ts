@@ -217,6 +217,7 @@ export const es: Record<keyof typeof en, string> = {
   'history.progress': '{done} de {assigned} hechas',
   'history.missedCount': '{n} sin hacer',
   'history.missed': 'Sin hacer',
+  'history.beforeJoining': 'Antes de unirse',
   'history.resting': 'Descansan: {names}',
   'history.showOlder': 'Ver semanas anteriores',
   'history.showMore': 'Ver {n} más',

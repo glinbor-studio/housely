@@ -25,6 +25,7 @@ const setup = ({
   takeovers = [] as Takeover[],
   view = 'calendar' as 'calendar' | 'list',
   rotation = layouts,
+  joinedOn = {} as Record<string, string>,
 } = {}) => {
   const weeks = buildHistory({
     layouts: rotation,
@@ -33,6 +34,7 @@ const setup = ({
     takeovers,
     currentWeek: 1,
     startDate: '2026-10-12',
+    joinedOn,
   })
   render(
     <HistoryView
@@ -201,6 +203,16 @@ describe('HistoryView settling', () => {
       expect(screen.queryByRole('region', { name: 'Cleanings nobody did' })).toBeNull()
       expect(screen.getByRole('heading', { name: /october 2026/i })).toBeTruthy()
     })
+  })
+
+  it('does not ask anybody to settle a week before they joined, and says so in the list', async () => {
+    // Ben joined on the day week 1 started: the Bathroom of week 0 was not his yet
+    setup({ joinedOn: { m1: '2026-10-19' }, currentMemberId: 'm1' })
+    const missed = screen.getByRole('region', { name: 'Cleanings nobody did' })
+    expect(within(missed).queryByText('Bathroom')).toBeNull()
+    expect(within(missed).getByText('Kitchen')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: /^list$/i }))
+    expect(screen.getByText('Before joining')).toBeTruthy()
   })
 
   it('does not paint "Yours" in red: red says error, and this only says whose turn it is', () => {

@@ -676,6 +676,12 @@ const FlatContent = ({
     takeovers,
     currentWeek: weekIndex,
     startDate: flat.startDate,
+    // Nobody owes the weeks before they joined
+    joinedOn: Object.fromEntries(
+      members.flatMap((member) =>
+        member.joinedOn === undefined ? [] : [[member.id, member.joinedOn]],
+      ),
+    ),
   })
 
   // The cleanings of flatmates that this person can take to make up a zone they missed

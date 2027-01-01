@@ -74,8 +74,10 @@ service cloud.firestore {
 
     // The shape of a member. Who may hold its uid is decided where it is created or updated.
     function isValidMemberShape(data) {
-      return data.keys().hasOnly(['name', 'color', 'uid', 'active', 'order', 'hasGoogle'])
+      return data.keys().hasOnly(['name', 'color', 'uid', 'active', 'order', 'hasGoogle', 'joinedOn'])
         && data.keys().hasAll(['name', 'uid', 'active', 'order'])
+        // The day the person first joined: the weeks before it are not theirs to owe
+        && (!('joinedOn' in data) || (data.joinedOn is string && data.joinedOn.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
         && isShortText(data.name, 40)
         && data.active is bool
         && data.order is int && data.order >= 0
@@ -300,6 +302,8 @@ service cloud.firestore {
             // The owner edits a member. The uid can only be kept or released (set to null), and
             // never for the owner's own member.
             isOwner(flatId)
+            // The day a person joined is theirs: the owner cannot move it to make them owe more weeks
+            && request.resource.data.get('joinedOn', null) == resource.data.get('joinedOn', null)
             && (
               request.resource.data.uid == resource.data.uid
               || (request.resource.data.uid == null && resource.data.uid != get(flatPath(flatId)).data.ownerUid)
@@ -318,7 +322,9 @@ service cloud.firestore {
             // A joiner claims an unclaimed member, and may choose their color at the same time.
             signedIn()
             && resource.data.uid == null
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'color', 'hasGoogle'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'color', 'hasGoogle', 'joinedOn'])
+            // The day of joining is written the first time only; somebody who comes back keeps theirs
+            && (!('joinedOn' in resource.data) || request.resource.data.joinedOn == resource.data.joinedOn)
             && (!('hasGoogle' in request.resource.data) || hasGoogle())
             && request.resource.data.uid == request.auth.uid
             && isValidMemberShape(request.resource.data)

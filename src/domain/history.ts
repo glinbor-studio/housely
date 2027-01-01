@@ -23,6 +23,8 @@ export interface HistoryEntry {
   settlement?: Settlement
   // Set when somebody took the zone from the person who had it, to settle an earlier week
   takeover?: Takeover
+  // The week started before the person joined the flat: it is not theirs to owe
+  beforeJoining?: true
 }
 
 export interface HistoryWeek {
@@ -69,6 +71,9 @@ interface HistoryInput {
   takeovers?: Takeover[]
   currentWeek: number
   startDate: string
+  // The day each person joined (YYYY-MM-DD), when it is known. The weeks that started before it are not
+  // counted against them: somebody who joins today did not live there to clean last month.
+  joinedOn?: Record<string, string>
 }
 
 // The most recent HISTORY_WINDOW weeks, newest first. Each week is read with the layout that was in
@@ -80,15 +85,17 @@ export const buildHistory = ({
   takeovers = [],
   currentWeek,
   startDate,
+  joinedOn = {},
 }: HistoryInput): HistoryWeek[] => {
   const weeks: HistoryWeek[] = []
   const fromWeek = Math.max(0, currentWeek - HISTORY_WINDOW)
   for (let weekIndex = currentWeek; weekIndex >= fromWeek; weekIndex -= 1) {
     const layout = layoutForWeek(layouts, weekIndex)
     if (layout === undefined) return []
+    const startsOn = weekStartDate(startDate, weekIndex)
     weeks.push({
       weekIndex,
-      startsOn: weekStartDate(startDate, weekIndex),
+      startsOn,
       entries: applyTakeovers(
         getAssignments(layout.members, layout.zones, weekIndex),
         takeovers,
@@ -105,12 +112,14 @@ export const buildHistory = ({
           doneAt === null
             ? settlements.find((item) => item.weekIndex === weekIndex && item.zone === zone)
             : undefined
+        const joined = joinedOn[member]
         return {
           zone,
           memberId: member,
           doneAt,
           ...(settlement ? { settlement } : {}),
           ...(takeover ? { takeover } : {}),
+          ...(joined !== undefined && startsOn < joined ? { beforeJoining: true as const } : {}),
         }
       }),
       resting:
@@ -145,17 +154,24 @@ interface Counts {
 // What became of an entry. Settling changes whose it is: a zone done late is still the work of the
 // person who had it; one covered by somebody else is the work of whoever covered it; and one that was
 // a zone settled as not at the flat counts for nobody.
-type Outcome = 'done' | 'late' | 'covered' | 'away' | 'madeUp' | 'missed' | 'pending'
+type Outcome =
+  'done' | 'late' | 'covered' | 'away' | 'madeUp' | 'missed' | 'pending' | 'beforeJoining'
 
 const outcomeOf = (entry: HistoryEntry, weekIndex: number, currentWeek: number): Outcome =>
   entry.doneAt !== null
     ? 'done'
     : entry.settlement
       ? entry.settlement.kind
-      : weekIndex < currentWeek
-        ? 'missed'
-        : // The current week is still in progress: its pending zones are not missed yet
-          'pending'
+      : entry.beforeJoining
+        ? 'beforeJoining'
+        : weekIndex < currentWeek
+          ? 'missed'
+          : // The current week is still in progress: its pending zones are not missed yet
+            'pending'
+
+// A zone nobody cleaned nor settled in a finished week, that the person already had to do
+export const isMissed = (entry: HistoryEntry, weekIndex: number, currentWeek: number): boolean =>
+  outcomeOf(entry, weekIndex, currentWeek) === 'missed'
 
 const add = (counts: Map<string, Counts>, key: string, change: Partial<Counts>): void => {
   const row = counts.get(key) ?? { assigned: 0, done: 0, missed: 0 }
@@ -185,8 +201,9 @@ export const personStats = (weeks: HistoryWeek[], currentWeek: number): PersonSt
       add(counts, entry.memberId, {})
       if (entry.settlement?.coveredBy)
         add(counts, entry.settlement.coveredBy, { assigned: 1, done: 1 })
-    } else if (outcome === 'away' || outcome === 'madeUp') {
-      // Excused: the cleaning that makes it up is counted in the week it was taken
+    } else if (outcome === 'away' || outcome === 'madeUp' || outcome === 'beforeJoining') {
+      // Excused: the cleaning that makes it up is counted in the week it was taken, and nobody owes
+      // the weeks before they joined
       add(counts, entry.memberId, {})
     } else {
       add(counts, entry.memberId, {
@@ -202,7 +219,8 @@ export const personStats = (weeks: HistoryWeek[], currentWeek: number): PersonSt
 export const zoneStats = (weeks: HistoryWeek[], currentWeek: number): ZoneStats[] => {
   const counts = new Map<string, Counts>()
   eachEntry(weeks, currentWeek, (entry, outcome) => {
-    if (outcome === 'away' || outcome === 'madeUp') add(counts, entry.zone, {})
+    if (outcome === 'away' || outcome === 'madeUp' || outcome === 'beforeJoining')
+      add(counts, entry.zone, {})
     else {
       add(counts, entry.zone, {
         assigned: 1,
@@ -228,9 +246,8 @@ export const missedCounts = (
 ): MissedCounts => {
   const counts = { mine: 0, others: 0 }
   for (const week of weeks) {
-    if (week.weekIndex >= currentWeek) continue
     for (const entry of week.entries) {
-      if (entry.doneAt !== null || entry.settlement) continue
+      if (!isMissed(entry, week.weekIndex, currentWeek)) continue
       if (entry.memberId === memberId) counts.mine += 1
       else counts.others += 1
     }

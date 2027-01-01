@@ -305,6 +305,23 @@ describe('joinFlat', () => {
     expect(updated.find((member) => member.id === ben.id)?.uid).toBe(Housemate)
   })
 
+  it('records the day the housemate joined, so the weeks before it are not theirs to owe', async () => {
+    const { flatId } = await create()
+    const members = await listMembers(db(Housemate), flatId)
+    const ben = members.find((member) => member.name === 'Ben') as MemberRecord
+    await assertSucceeds(
+      joinFlat(db(Housemate), {
+        flatId,
+        memberId: ben.id,
+        uid: Housemate,
+        flatName: 'My home',
+        joinedOn: '2026-10-19',
+      }),
+    )
+    const updated = await listMembers(db(Housemate), flatId)
+    expect(updated.find((member) => member.id === ben.id)?.joinedOn).toBe('2026-10-19')
+  })
+
   it('keeps the color the housemate chose when joining', async () => {
     const { flatId } = await create()
     const members = await listMembers(db(Housemate), flatId)

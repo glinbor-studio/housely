@@ -11,7 +11,7 @@ flats/{flatId}
   inviteCode, ownerUid, createdAt, periodClose (optional), deleting (optional, only true)
 flats/{flatId}/members/m{order}
   name, color (from a fixed palette), uid (identity that claimed it, or null), active, order (position in the rotation),
-  hasGoogle (optional, only true)
+  hasGoogle (optional, only true), joinedOn (optional, YYYY-MM-DD: the day the person first joined; the weeks that started before it are not counted against them, and it never changes)
 flats/{flatId}/users/{uid}
   memberId (membership: links an identity to its member)
 flats/{flatId}/layouts/{fromWeek}

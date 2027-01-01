@@ -461,6 +461,52 @@ describe('joining a flat', () => {
     await assertFails(batch.commit())
   })
 
+  it('records the day the person joined while claiming the member, as a date', async () => {
+    await seedFlat()
+    const claim = (joinedOn: unknown) => {
+      const firestore = db(FLATMATE)
+      const batch = writeBatch(firestore)
+      batch.update(doc(firestore, `flats/${FLAT}/members/m-free`), { uid: FLATMATE, joinedOn })
+      batch.set(doc(firestore, `flats/${FLAT}/users/${FLATMATE}`), { memberId: 'm-free' })
+      return batch.commit()
+    }
+    await assertFails(claim('yesterday'))
+    await assertFails(claim(20261019))
+    await assertSucceeds(claim('2026-10-19'))
+  })
+
+  it('keeps the first day a person joined: claiming the member again does not move it', async () => {
+    await seedFlat()
+    await env.withSecurityRulesDisabled((context) =>
+      updateDoc(doc(context.firestore(), `flats/${FLAT}/members/m-free`), {
+        joinedOn: '2026-10-05',
+      }),
+    )
+    const firestore = db(FLATMATE)
+    const batch = writeBatch(firestore)
+    batch.update(doc(firestore, `flats/${FLAT}/members/m-free`), {
+      uid: FLATMATE,
+      joinedOn: '2026-10-19',
+    })
+    batch.set(doc(firestore, `flats/${FLAT}/users/${FLATMATE}`), { memberId: 'm-free' })
+    await assertFails(batch.commit())
+  })
+
+  it('does not let the owner change the day a person joined', async () => {
+    await seedFlat()
+    await env.withSecurityRulesDisabled((context) =>
+      updateDoc(doc(context.firestore(), `flats/${FLAT}/members/m-free`), {
+        joinedOn: '2026-10-05',
+      }),
+    )
+    await assertFails(
+      updateDoc(doc(db(OWNER), `flats/${FLAT}/members/m-free`), { joinedOn: '2026-09-01' }),
+    )
+    await assertSucceeds(
+      updateDoc(doc(db(OWNER), `flats/${FLAT}/members/m-free`), { name: 'Benito' }),
+    )
+  })
+
   it('rejects claiming a member already claimed by someone else', async () => {
     await seedFlat()
     const firestore = db(STRANGER)

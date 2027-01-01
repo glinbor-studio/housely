@@ -20,7 +20,13 @@ import { AnimatePresence, m } from 'motion/react'
 import { FADE } from '../motion'
 import { Appear } from './Appear'
 import type { CalendarCompletion } from '../domain/calendar'
-import { weekEndDate, type HistoryWeek, type PersonStats, type ZoneStats } from '../domain/history'
+import {
+  isMissed,
+  weekEndDate,
+  type HistoryWeek,
+  type PersonStats,
+  type ZoneStats,
+} from '../domain/history'
 import { useTranslation } from '../i18n/useTranslation'
 import { MonthCalendar } from './MonthCalendar'
 import { formatDay } from '../domain/dates'
@@ -216,8 +222,7 @@ const HistoryList = ({
                   </Stack>
                   {week.entries.map((entry) => {
                     const { settlement } = entry
-                    const missed =
-                      entry.doneAt === null && !settlement && week.weekIndex < currentWeek
+                    const missed = isMissed(entry, week.weekIndex, currentWeek)
                     return (
                       <Stack key={entry.zone} spacing={1}>
                         <Stack
@@ -253,6 +258,12 @@ const HistoryList = ({
                               color={settlement.kind === 'away' ? 'default' : 'success'}
                               variant="outlined"
                               label={settlementLabel(t, names, settlement, day, weekStart)}
+                            />
+                          ) : entry.beforeJoining ? (
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label={t('history.beforeJoining')}
                             />
                           ) : missed ? (
                             <Chip size="small" color="warning" label={t('history.missed')} />
@@ -323,9 +334,7 @@ const SettleSection = ({
   const [debtFreeLayer, setDebtFreeLayer] = useState<string | null>(null)
 
   const rows = weeks.flatMap((week) => week.entries.map((entry) => ({ week, entry })))
-  const missed = rows.filter(
-    ({ week, entry }) => entry.doneAt === null && !entry.settlement && week.weekIndex < currentWeek,
-  )
+  const missed = rows.filter(({ week, entry }) => isMissed(entry, week.weekIndex, currentWeek))
   const settled = rows.filter(({ entry }) => entry.settlement !== undefined)
   const MAX_SETTLE_SHOWN = 4
   const [showAllMissed, setShowAllMissed] = useState(false)
