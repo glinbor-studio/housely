@@ -220,4 +220,16 @@ describe('SettingsView', () => {
     setup()
     expect(screen.getByText(/housely v0\.2\.0/i)).toBeTruthy()
   })
+
+  it('puts the updates of the Android app in a block of their own, when there are any', () => {
+    setup({ updates: <p>Android app 0.5.0</p> })
+    const block = screen.getByRole('region', { name: 'Updates' })
+    expect(within(block).getByRole('heading', { level: 2, name: 'Updates' })).toBeTruthy()
+    expect(within(block).getByText('Android app 0.5.0')).toBeTruthy()
+  })
+
+  it('has no updates block in a browser', () => {
+    setup()
+    expect(screen.queryByRole('region', { name: 'Updates' })).toBeNull()
+  })
 })

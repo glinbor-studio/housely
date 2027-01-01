@@ -82,6 +82,8 @@ import { useAction } from '../hooks/useAction'
 import { useSubscription } from '../hooks/useSubscription'
 import { dismissSaveAccess, isSaveAccessDismissed } from '../storage/preferences'
 import { forgetFlats, getBrowserStorage, type Session } from '../storage/session'
+import { installedApkVersion } from '../pwa/apkUpdate'
+import { ApkUpdateSettings } from './ApkUpdateSettings'
 import { logOut } from './logOut'
 import { pickMascotLine } from '../domain/mascotLines'
 import { useTranslation } from '../i18n/useTranslation'
@@ -963,6 +965,16 @@ const FlatContent = ({
           ) : tab === 'settings' ? (
             <SettingsView
               header={header}
+              // Only inside the Android app: a browser has no version of its own to update
+              updates={
+                installedApkVersion(
+                  window.location.search,
+                  document.referrer,
+                  getBrowserStorage(),
+                ) === null ? undefined : (
+                  <ApkUpdateSettings />
+                )
+              }
               person={(() => {
                 const me = members.find((member) => member.id === session.memberId)
                 return me ? { name: me.name, color: me.color } : undefined

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   LATEST_RELEASE_URL,
   compareVersions,
+  checkLatestApkNow,
   fetchLatestApk,
   installedApkVersion,
   parseLatestRelease,
@@ -153,5 +154,31 @@ describe('fetchLatestApk', () => {
     expect(await fetchLatestApk(failing, memory(), 1000)).toBeNull()
     const offline = vi.fn().mockRejectedValue(new TypeError('offline'))
     expect(await fetchLatestApk(offline, memory(), 1000)).toBeNull()
+  })
+})
+
+describe('checkLatestApkNow', () => {
+  const ok = () =>
+    vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(release) } as Response)
+
+  it('asks GitHub again when the person asks, even after a check today, and keeps the answer', async () => {
+    const storage = memory()
+    const fetcher = ok()
+    await fetchLatestApk(fetcher, storage, 1000)
+    expect(await checkLatestApkNow(fetcher, storage, 2000)).toEqual({
+      version: '0.5.1',
+      apkUrl: 'https://example.test/app.apk',
+    })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    // The daily check uses the fresh answer
+    await fetchLatestApk(fetcher, storage, 3000)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('says it failed when GitHub does not answer, so the person is not told all is up to date', async () => {
+    const failing = vi.fn().mockResolvedValue({ ok: false } as Response)
+    expect(await checkLatestApkNow(failing, memory(), 1000)).toBe('failed')
+    const offline = vi.fn().mockRejectedValue(new TypeError('offline'))
+    expect(await checkLatestApkNow(offline, memory(), 1000)).toBe('failed')
   })
 })

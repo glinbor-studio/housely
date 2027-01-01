@@ -169,7 +169,12 @@ const Home = ({ uid }: { uid: string }) => {
     )
 
   return (
-    <Stack spacing={2}>
+    <Stack
+      spacing={2}
+      // The notices above a section (a newer app, install, accounts) sit over the band of the section:
+      // its color reaches up to the top of the screen and was painted over them
+      sx={{ '& > :not(:last-child)': { position: 'relative', zIndex: 1 } }}
+    >
       {/* Once a flat is open the language lives in its settings */}
       {active && changing === null ? null : (
         <Box sx={{ alignSelf: 'flex-end' }}>

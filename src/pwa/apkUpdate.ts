@@ -103,6 +103,26 @@ export const shouldOfferApkUpdate = ({
   compareVersions(latest.version, installed) > 0 &&
   (dismissed === null || compareVersions(latest.version, dismissed) > 0)
 
+// Asks GitHub now, when the person asks from the settings, and keeps the answer for the daily check.
+// A failure is told apart from "no newer version", so the person is never told all is up to date by mistake.
+export const checkLatestApkNow = async (
+  fetcher: typeof fetch,
+  storage: SessionStorage,
+  now: number,
+): Promise<LatestApk | null | 'failed'> => {
+  try {
+    const response = await fetcher(LATEST_RELEASE_URL, {
+      headers: { Accept: 'application/vnd.github+json' },
+    })
+    if (!response.ok) return 'failed'
+    const latest = parseLatestRelease(await response.json())
+    write(storage, LATEST_KEY, JSON.stringify({ at: now, latest }))
+    return latest
+  } catch {
+    return 'failed'
+  }
+}
+
 // Asks GitHub at most once a day. Any failure is null: an update notice is never worth an error.
 export const fetchLatestApk = async (
   fetcher: typeof fetch,
@@ -118,17 +138,8 @@ export const fetchLatestApk = async (
   } catch {
     // A broken cache is asked again
   }
-  try {
-    const response = await fetcher(LATEST_RELEASE_URL, {
-      headers: { Accept: 'application/vnd.github+json' },
-    })
-    if (!response.ok) return null
-    const latest = parseLatestRelease(await response.json())
-    write(storage, LATEST_KEY, JSON.stringify({ at: now, latest }))
-    return latest
-  } catch {
-    return null
-  }
+  const latest = await checkLatestApkNow(fetcher, storage, now)
+  return latest === 'failed' ? null : latest
 }
 
 export const dismissedApkUpdate = (storage: SessionStorage): string | null =>

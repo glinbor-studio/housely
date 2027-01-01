@@ -328,6 +328,14 @@ export const en = {
     'A new version of the Android app ({version}) is out. Download it and open it to update.',
   'apkUpdate.download': 'Download',
   'apkUpdate.notNow': 'Not now',
+  'apkUpdate.section': 'Updates',
+  'apkUpdate.installed': 'Android app {version}',
+  'apkUpdate.checkNow': 'Check now',
+  'apkUpdate.checking': 'Checking…',
+  'apkUpdate.upToDate': 'You have the latest version.',
+  'apkUpdate.available': 'A new version is out: {version}.',
+  'apkUpdate.downloadVersion': 'Download {version}',
+  'apkUpdate.failed': 'Could not check. Try again later.',
 
   // Invite code
   'share.options': 'Share with',
