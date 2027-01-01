@@ -1,0 +1,166 @@
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/ci-screenshots.mjs'
+      - 'scripts/screenshot-comment.mjs'
+      - 'scripts/seed.mjs'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: read
+
+# One run at a time: two pull requests rendering at once would both recreate the orphan branch and one
+# of them would lose its folder.
+concurrency:
+  group: ci-screenshots
+  cancel-in-progress: false
+
+# Every screen of the app, in the light and the dark theme, is captured twice: with the code of the pull
+# request and with the code of its base. Only the screens that changed are published, as a comment of the
+# pull request that is updated on every run (not as artifacts: no retention, no expiry, visible without
+# downloading anything).
+#
+# The images live in the orphan branch `ci/screenshots` (outside main, with none of the app's history),
+# one folder per pull request, overwritten on every run. The comment links them with ?raw=true and a
+# cache-bust by SHA, so it always shows the latest version.
+#
+# Cleanup: every run recreates the orphan branch with a single commit that holds the folders of the open
+# pull requests and of the 15 most recent closed ones, so the images of a just merged pull request do not
+# vanish from its comment as soon as another one renders. The force push is intended and safe: the branch
+# is only a store of images.
+#
+# Forks: their GITHUB_TOKEN is read only, so the publishing step is skipped; the screenshots are still
+# rendered and the job ends green.
+jobs:
+  render:
+    name: Before and after screenshots
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.pull_request.title, '[skip-ci]') }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Cache Firebase emulators
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-15.34.0
+
+      - run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Render screenshots (after)
+        env:
+          OUT_DIR: ${{ github.workspace }}/build/screenshots
+        run: |
+          npx vite build --mode emulators
+          npx -y firebase-tools@15.34.0 --config firebase/firebase.json emulators:exec \
+            --only auth,firestore --project demo-housely \
+            "node scripts/seed.mjs && node scripts/ci-screenshots.mjs"
+
+      # Run by hand, it keeps the whole set; a pull request only publishes what changed
+      - name: Upload every screenshot
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: build/screenshots
+          retention-days: 7
+
+      - name: Render screenshots (before)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          OUT_DIR: ${{ github.workspace }}/build/screenshots-base
+          APP_DIR: ${{ github.workspace }}/../base
+        run: |
+          # The base is built in its own worktree with its own demo data, and captured with the script of
+          # the pull request. If it does not build, there is no "before": every screen shows as new.
+          if git worktree add --detach "$APP_DIR" "$BASE_SHA"; then
+            (cd "$APP_DIR" && npm ci && npx vite build --mode emulators) &&
+              npx -y firebase-tools@15.34.0 --config firebase/firebase.json emulators:exec \
+                --only auth,firestore --project demo-housely \
+                "node $APP_DIR/scripts/seed.mjs && node scripts/ci-screenshots.mjs" || true
+          fi
+
+      - name: Compare and build the comment
+        if: github.event_name == 'pull_request'
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node scripts/screenshot-comment.mjs > build/comment.md
+          cat build/comment.md
+
+      - name: Publish the changed screenshots and the comment
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          BRANCH=ci/screenshots
+          work=$(mktemp -d)
+          if git fetch --no-tags --depth=1 origin "$BRANCH" 2>/dev/null; then
+            git archive FETCH_HEAD | tar -x -C "$work" || true
+          fi
+          # Keep the open pull requests and the 15 most recent closed ones
+          keep=" $(gh pr list --state open --limit 100 --json number --jq '.[].number' | tr '\n' ' ') "
+          keep="$keep$(gh pr list --state closed --limit 15 --json number --jq '.[].number' | tr '\n' ' ') "
+          for dir in "$work"/pr-*; do
+            [ -d "$dir" ] || continue
+            n=${dir##*/pr-}
+            case "$keep" in *" $n "*) ;; *) rm -rf "$dir" ;; esac
+          done
+          rm -rf "$work/pr-$PR"
+          mkdir -p "$work/pr-$PR/before" "$work/pr-$PR/after"
+          while IFS= read -r name || [ -n "$name" ]; do
+            [ -n "$name" ] || continue
+            [ -f "build/screenshots/$name" ] && cp "build/screenshots/$name" "$work/pr-$PR/after/$name"
+            [ -f "build/screenshots-base/$name" ] && cp "build/screenshots-base/$name" "$work/pr-$PR/before/$name"
+          done < build/changed.txt
+          cd "$work"
+          git init -q -b "$BRANCH"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "ci(screenshots): PR #$PR @ ${SHA::7}" --allow-empty
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$BRANCH"
+          cd "$GITHUB_WORKSPACE"
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.body | startswith(\"<!-- screenshots:$PR -->\")) | .id" | head -n1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@build/comment.md >/dev/null
+          else
+            gh pr comment "$PR" --body-file build/comment.md
+          fi
