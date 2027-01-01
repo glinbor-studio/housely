@@ -29,33 +29,34 @@ export const SIZE = {
   hero: 56,
 } as const
 
-// Calm look shared with the other apps of the studio: neutral greys, so the color comes from the people
-// and the zones; the main button filled with the color of the text; the blue of the mascot only as an
-// accent (links, progress, what is selected); soft corners and Archivo, served from our own origin.
+// A calm, friendly look for a shared home: the shapes and the type of the other apps of the studio, but the
+// blue of the mascot for what you act on, the navy of the mascot for the text, a warm white page by day and a
+// soft blue-grey by night (never black: the app is used at any hour, and it is a home, not a cinema).
 export const themeOptions: ThemeOptions = {
   // Light and dark follow the setting of the device
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: '#111113', contrastText: '#ffffff' },
-        secondary: { main: '#0a66c2', contrastText: '#ffffff' },
-        // Deep enough for white text on it (5.4:1) and for it as text on the page (5:1)
+        // White on it reaches 5.6:1, and it reads as text on the page (5.2:1)
+        primary: { main: '#2a64c5', contrastText: '#ffffff' },
+        secondary: { main: '#2a64c5', contrastText: '#ffffff' },
+        // Deep enough for white text on it (5.4:1) and for it as text on the page (4.9:1)
         success: { main: '#167a46' },
         // White on this orange only reaches 3:1; black reaches 6.8:1, which the chips of missed zones need
         warning: { main: '#ed6c02', contrastText: '#000000' },
-        background: { default: '#f5f5f6', paper: '#ffffff' },
-        text: { primary: '#111113', secondary: '#5c5c66' },
-        divider: 'rgba(17, 17, 19, 0.12)',
+        background: { default: '#f7f5f1', paper: '#ffffff' },
+        text: { primary: '#15203b', secondary: '#5a6275' },
+        divider: 'rgba(21, 32, 59, 0.12)',
       },
     },
     dark: {
       palette: {
-        primary: { main: '#f7f7f8', contrastText: '#0a0a0b' },
-        secondary: { main: '#3daeff', contrastText: '#0a0a0b' },
+        primary: { main: '#7db4ff', contrastText: '#0e1626' },
+        secondary: { main: '#7db4ff', contrastText: '#0e1626' },
         success: { main: '#4fd99a' },
-        background: { default: '#0a0a0b', paper: '#1c1c1f' },
-        text: { primary: '#f7f7f8', secondary: '#b4b4bb' },
-        divider: 'rgba(247, 247, 248, 0.12)',
+        background: { default: '#141820', paper: '#1e232d' },
+        text: { primary: '#eef1f6', secondary: '#aab1c0' },
+        divider: 'rgba(238, 241, 246, 0.12)',
       },
     },
   },

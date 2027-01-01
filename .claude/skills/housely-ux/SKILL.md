@@ -19,8 +19,9 @@ Every rule below exists to keep screens consistent. Check the existing code firs
 - **Show the state, not the plumbing.** Users never see Firebase messages, ISO dates or ids.
 - **One suggestion at a time.** Banners above the home (save the access, install the app) do not pile up: one waits for the other.
 - **Offline is normal.** Writes are queued, so the UI must say when something is pending or when the device is offline.
-- **Calm and neutral.** The look is shared with the other apps of the studio: neutral greys, one ink color, one blue accent,
-  thin borders and little motion. The mascot stays, small and quiet (one slow breathe, no props), on the week card and the welcome.
+- **Calm and friendly.** The shapes, type and little motion are shared with the other apps of the studio, but this is a
+  home: a warm white page by day, a soft blue-grey by night (never black), the blue of the mascot for what you act on and
+  its navy for the text. The mascot stays, small and quiet (one slow breathe, no props), on the week card and the welcome.
 
 ## 2. Design system (do not reinvent)
 
@@ -36,8 +37,8 @@ Every rule below exists to keep screens consistent. Check the existing code firs
 - Layout: single column, `Stack spacing={2}`, bottom padding that clears the fixed `BottomTabs` (`pb: PAGE_END_PADDING`),
   and `env(safe-area-inset-bottom)` for anything fixed to the bottom. The bar floats over the page, so the theme also sets
   `scroll-padding-bottom` from `TAB_BAR_HEIGHT` and `TAB_BAR_OFFSET`: share those constants, do not repeat the numbers.
-- **Color has a meaning.** `primary` is the ink (near black in light, near white in dark) for main buttons and the selected tab;
-  `secondary` is the blue accent for progress and links. Green is for settled or owed to you, red for an error or a debt,
+- **Color has a meaning.** `primary` and `secondary` are the same blue of the mascot: main buttons, the selected tab, links
+  and progress. Green is for settled or owed to you, red for an error or a debt,
   never for "still to do" or for a plain amount: a pending zone is a neutral ring and an expense is in the color of the text. Text on the color of a person goes through `readableOn` (`src/domain/color.ts`):
   white on some palette colors fails 4.5:1.
 - Light and dark must both work. Never hardcode a color that only reads well in one scheme.

@@ -13,7 +13,7 @@ export const manifest: Partial<ManifestOptions> = {
   orientation: 'portrait',
   theme_color: BRAND_COLOR,
   // The grey of the page in light mode (src/theme.ts), behind the icon on the splash screen
-  background_color: '#f5f5f6',
+  background_color: '#f7f5f1',
   icons: [
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

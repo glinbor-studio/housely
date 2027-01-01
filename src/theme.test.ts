@@ -93,30 +93,54 @@ describe('theme', () => {
     expect(theme.typography.fontFamily).not.toMatch(/googleapis|http/)
   })
 
-  it.each(['light', 'dark'] as const)(
-    'paints the page and the cards %s grey, without a tint, so the color comes from the content',
-    (mode) => {
-      expect(tintOf(colorOf(mode, 'background.default'))).toBeLessThanOrEqual(6)
-      expect(tintOf(colorOf(mode, 'background.paper'))).toBeLessThanOrEqual(6)
-    },
-  )
+  it('paints the light page a warm white, like paper at home, and not the cold grey of a tool', () => {
+    const page = colorOf('light', 'background.default')
+    const [red, , blue] = [1, 3, 5].map((index) =>
+      Number.parseInt(page.slice(index, index + 2), 16),
+    )
+    expect(red).toBeGreaterThan(blue)
+    expect(tintOf(page)).toBeLessThanOrEqual(8)
+    expect(colorOf('light', 'background.paper')).toBe('#ffffff')
+  })
+
+  it('paints the dark page a soft blue-grey, not black: the app is used by day and by night alike', () => {
+    const page = colorOf('dark', 'background.default')
+    expect(contrastRatio(page, '#000000')).toBeGreaterThanOrEqual(1.15)
+    const [red, , blue] = [1, 3, 5].map((index) =>
+      Number.parseInt(page.slice(index, index + 2), 16),
+    )
+    expect(blue).toBeGreaterThan(red)
+  })
 
   it.each(['light', 'dark'] as const)(
-    'fills the main button with the color of the text in %s mode, readable on it',
+    'fills the main button with the blue of the mascot in %s mode, not with black or white',
     (mode) => {
       const main = colorOf(mode, 'primary.main')
-      expect(main).toBe(colorOf(mode, 'text.primary'))
-      expect(contrastRatio(main, colorOf(mode, 'primary.contrastText'))).toBeGreaterThanOrEqual(7)
+      expect(hueOf(main)).toBeGreaterThan(205)
+      expect(hueOf(main)).toBeLessThan(225)
+      expect(main).not.toBe(colorOf(mode, 'text.primary'))
+      expect(contrastRatio(main, colorOf(mode, 'primary.contrastText'))).toBeGreaterThanOrEqual(4.5)
+      // Readable as text and as the line of an outlined button on the page
+      expect(contrastRatio(main, colorOf(mode, 'background.default'))).toBeGreaterThanOrEqual(4.5)
     },
   )
 
   it.each(['light', 'dark'] as const)(
-    'keeps the blue of the brand as the %s accent, readable as text on the cards',
+    'uses one blue in %s mode: the accent is the blue of the main button',
     (mode) => {
-      const accent = colorOf(mode, 'secondary.main')
-      expect(hueOf(accent)).toBeGreaterThan(190)
-      expect(hueOf(accent)).toBeLessThan(230)
-      expect(contrastRatio(accent, colorOf(mode, 'background.paper'))).toBeGreaterThanOrEqual(4.5)
+      expect(colorOf(mode, 'secondary.main')).toBe(colorOf(mode, 'primary.main'))
+      expect(
+        contrastRatio(colorOf(mode, 'secondary.main'), colorOf(mode, 'background.paper')),
+      ).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+
+  it.each(['light', 'dark'] as const)(
+    'writes the text in the navy of the mascot in %s mode, readable but not pure black or white',
+    (mode) => {
+      const text = colorOf(mode, 'text.primary')
+      expect(['#000000', '#ffffff']).not.toContain(text)
+      expect(contrastRatio(text, colorOf(mode, 'background.default'))).toBeGreaterThanOrEqual(12)
     },
   )
 
