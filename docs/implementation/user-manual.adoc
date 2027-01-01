@@ -22,7 +22,9 @@ The bar at the bottom has five sections:
 
 * *Week*: who cleans which zone this week, and the progress of the week.
 * *History*: a calendar and a list of every week, and the cleanings still to settle. A badge shows how many are yours.
-* *People*: the members of the home, their colors and who has Google linked.
+
+Every section starts with a soft blue band: the name of the home, how things stand and Housy, the mascot, with a short message. Tapping its bubble takes you to what it talks about. Under the band the section is laid out in small labelled blocks.
+* *People*: the invite code, the members of the home, their colors and who has Google linked (a small G on their photo).
 * *Expenses*: shared expenses, balances and payments.
 * *Settings*: language, light or dark appearance, your Google account, the home's options and the version.
 
@@ -41,15 +43,17 @@ If you join a home that was already running, the weeks before you joined are not
 If you are not signed in with Google, a banner offers to *link Google* so you can get back to the home from another phone. It is optional.
 
 == Every week
-* Under *Week* you see which zone each person has, and yours is highlighted. A line under *Next week* tells you which zones you have next.
-* When you clean, tap *Mark as done* (the first zone of yours still to do has it highlighted). The proposed date is today and can be changed. If you make a mistake, change the date or *Undo*.
+* Under *Week* your zones come first, under *Your zone*, and the others under *The rest of the flat*, each with the color of the person who has it. The band shows how many zones are done and which zones you have *Next week*.
+* When you clean, tap the round button next to your zone. It is marked as done today; tap it again (the pencil) to change the date or *Undo*.
 * The others see it instantly, even if you are offline: it is saved when you get a connection again.
 * If there are more people than zones, whoever has no zone appears as *Free this week*. Over time everybody cleans the same amount: in a full cycle each person cleans each zone once.
 * Housy, the mascot, shows how the week goes. It is happy when everything is clean and angry when you have cleanings from earlier weeks to settle.
 * You can share the week's rotation on WhatsApp.
 
 == History and settling cleanings
-*History* shows a month calendar with who cleaned what each day, or the list week by week, by person or by zone.
+*History* shows a month calendar, *Who cleaned each day*, or the list week by week, by person or by zone. Switch between them with the two small buttons at the top right.
+
+On the calendar each cleaning is a mark with the initial of who did it, in their color. The running week is shaded and today is outlined. Tap a day to see below who cleaned what, and use the arrows or *Today* to change month. A legend at the bottom tells the colors apart.
 
 When a week ends and a zone was not cleaned, it appears under *Cleanings nobody did*. The person who had it settles it, choosing one of these:
 
@@ -61,7 +65,9 @@ When a week ends and a zone was not cleaned, it appears under *Cleanings nobody 
 Everybody sees how each cleaning was settled, with an optional note. Whoever settled it, or the owner, can *Undo* it. When someone has no pending cleanings left, the app offers a WhatsApp message to say so; the list of pending ones can also be shared with the share button next to its title.
 
 == Expenses
-Under *Expenses* anyone can add an expense: what it was for, the amount, who paid and who it is split between (everybody equally by default). The app works out the balances and who has to pay whom to settle up. Press *Mark as paid* to record a payment. Whoever added an expense can edit or delete it.
+Under *Expenses* the band tells you how much you owe or are owed, with a chip for each person. Anyone can add an expense: what it was for, the amount, who paid and who it is split between (everybody equally by default). The latest three are listed, with *See all* for the rest; each one has an icon for its kind (shopping, bills, internet). Whoever added an expense taps it to *Edit* or *Delete* it.
+
+The *Settle up* row says how many payments are pending. It opens a view with who has to pay whom: press *Mark as paid* to record a payment, or *Share the accounts* to send the summary by WhatsApp, Telegram, email or copying it. The phone's back button, or *Expenses* at the top, goes back.
 
 The owner can set how often the expenses reset. A week before the date a banner asks everybody to settle up, and a summary can be shared on WhatsApp.
 
