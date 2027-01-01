@@ -176,9 +176,6 @@ export const PaymentFlows = ({
             <Typography noWrap sx={{ minWidth: 0, fontWeight: 600, flexGrow: 1 }}>
               {nameOf(payment.to)}
             </Typography>
-            <Typography sx={{ fontWeight: 700, flexShrink: 0 }}>
-              {euros(payment.amountCents)}
-            </Typography>
           </Stack>
           <Box component="span" sx={HIDDEN}>
             {t('expenses.pays', {
@@ -187,22 +184,34 @@ export const PaymentFlows = ({
               amount: euros(payment.amountCents),
             })}
           </Box>
-          {payment.from === currentMemberId || payment.to === currentMemberId ? (
-            <Button
-              size="small"
-              variant="outlined"
-              disabled={busy}
-              sx={{ alignSelf: 'flex-end' }}
-              aria-label={t('expenses.markPaidAria', {
-                from: nameOf(payment.from),
-                to: nameOf(payment.to),
-                amount: euros(payment.amountCents),
-              })}
-              onClick={() => onPay(payment)}
+          {/* The amount goes with the button: the names keep the whole line, even on a 320 px phone */}
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: 'center', justifyContent: 'space-between', minHeight: 32 }}
+          >
+            <Typography
+              aria-hidden="true"
+              sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
             >
-              {t('expenses.markPaid')}
-            </Button>
-          ) : null}
+              {euros(payment.amountCents)}
+            </Typography>
+            {payment.from === currentMemberId || payment.to === currentMemberId ? (
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={busy}
+                aria-label={t('expenses.markPaidAria', {
+                  from: nameOf(payment.from),
+                  to: nameOf(payment.to),
+                  amount: euros(payment.amountCents),
+                })}
+                onClick={() => onPay(payment)}
+              >
+                {t('expenses.markPaid')}
+              </Button>
+            ) : null}
+          </Stack>
         </Stack>
       ))}
     </Stack>

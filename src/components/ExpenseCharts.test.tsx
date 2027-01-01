@@ -81,6 +81,16 @@ describe('PaymentFlows', () => {
     expect(within(other).queryByRole('button')).toBeNull()
   })
 
+  it('leaves the names a line of their own and puts the amount with the button, so small phones do not cut them', () => {
+    setup('m0')
+    const amount = screen.getByText('€32.66')
+    const names = screen.getAllByText('Ana')[0].parentElement as HTMLElement
+    expect(names.contains(amount)).toBe(false)
+    expect(
+      amount.parentElement?.contains(screen.getByRole('button', { name: /mark as paid/i })),
+    ).toBe(true)
+  })
+
   it('lets only the people of a payment mark it as paid', async () => {
     const onPay = setup('m0')
     // Ana is in the first payment only

@@ -45,6 +45,8 @@ export const BottomTabs = ({ value, onChange, historyCount = 0 }: BottomTabsProp
         transform: 'translateX(-50%)',
         width: 'calc(100% - 24px)',
         maxWidth: 552,
+        // On the smallest phones every pixel goes to the names of the sections
+        [theme.breakpoints.down(360)]: { width: 'calc(100% - 12px)' },
         bottom: `max(${TAB_BAR_OFFSET}px, env(safe-area-inset-bottom, 0px))`,
         zIndex: 10,
         p: `${INSET}px`,
@@ -122,7 +124,8 @@ export const BottomTabs = ({ value, onChange, historyCount = 0 }: BottomTabsProp
                 component="span"
                 sx={{
                   maxWidth: '100%',
-                  px: 0.5,
+                  px: { xs: 0, sm: 0.5 },
+                  '@media (max-width: 359.95px)': { letterSpacing: '-0.02em' },
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
