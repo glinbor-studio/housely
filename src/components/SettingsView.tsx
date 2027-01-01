@@ -27,6 +27,8 @@ interface SettingsViewProps {
   header?: ReactNode
   // Who is using the app in this flat, shown with the account
   person?: { name: string; color: string }
+  // The version of the Android app and the check for a newer one; nothing in a browser
+  updates?: ReactNode
   isGoogle: boolean
   accountEmail: string | null
   linkBusy: boolean
@@ -61,6 +63,7 @@ const MODES: Mode[] = ['light', 'dark', 'system']
 // Everything about the app and the account, away from the day to day of the flat.
 export const SettingsView = ({
   header,
+  updates,
   person,
   isGoogle,
   accountEmail,
@@ -165,6 +168,13 @@ export const SettingsView = ({
             </GroupItem>
           </Group>
         </Stack>
+
+        {updates ? (
+          <Stack component="section" aria-label={t('apkUpdate.section')} spacing={1.5}>
+            <SectionLabel>{t('apkUpdate.section')}</SectionLabel>
+            {updates}
+          </Stack>
+        ) : null}
 
         <Stack component="section" aria-label={t('settings.flat')} spacing={1.5}>
           <SectionLabel>{t('settings.flat')}</SectionLabel>

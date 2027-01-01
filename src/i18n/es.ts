@@ -334,6 +334,14 @@ export const es: Record<keyof typeof en, string> = {
     'Hay una versión nueva de la app de Android ({version}). Descárgala y ábrela para actualizar.',
   'apkUpdate.download': 'Descargar',
   'apkUpdate.notNow': 'Ahora no',
+  'apkUpdate.section': 'Actualizaciones',
+  'apkUpdate.installed': 'App de Android {version}',
+  'apkUpdate.checkNow': 'Buscar ahora',
+  'apkUpdate.checking': 'Buscando…',
+  'apkUpdate.upToDate': 'Tienes la última versión.',
+  'apkUpdate.available': 'Hay una versión nueva: la {version}.',
+  'apkUpdate.downloadVersion': 'Descargar la {version}',
+  'apkUpdate.failed': 'No se pudo comprobar. Prueba otra vez más tarde.',
 
   // Invite code
   'share.options': 'Compartir con',
