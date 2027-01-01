@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { m } from 'motion/react'
 import { FADE } from '../motion'
 import { signOut } from 'firebase/auth'
-import { Alert, Button, LinearProgress, Skeleton, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, LinearProgress, Skeleton, Stack, Typography } from '@mui/material'
 import { BottomTabs, type Tab } from '../components/BottomTabs'
 import { OfflineNotice } from '../components/OfflineNotice'
+import { PageBand, PageSheet } from '../components/Page'
 import { HistoryView } from '../components/HistoryView'
 import { ExpensePeriodBanner } from '../components/ExpensePeriodBanner'
 import { RotationEditor } from '../components/RotationEditor'
@@ -16,7 +17,7 @@ import { MembersList } from '../components/MembersList'
 import { SaveAccessBanner } from '../components/SaveAccessBanner'
 import { ThisWeek } from '../components/ThisWeek'
 import { ExpensesView } from '../components/ExpensesView'
-import { PAGE_END_PADDING } from '../theme'
+import { PAGE_END_PADDING, SURFACE_SHADOW } from '../theme'
 import { FlatHeader } from '../components/FlatHeader'
 import { EditIcon } from '../components/icons'
 import type { ExpenseDraft } from '../components/ExpenseForm'
@@ -846,163 +847,191 @@ const FlatContent = ({
     void expenseAction.run(() => deleteExpense(db, session.flatId, expenseId))
   }
 
+  // The name of the flat and its menus: every section shows it at the top of its band
+  const header = (
+    <Stack spacing={1.5}>
+      <FlatHeader
+        // A new tab closes the renaming that was left open. Its own key: the content of the tab below
+        // is keyed by the tab too, and two siblings with one key leave stale copies on the screen
+        key={`header-${tab}`}
+        flatId={flat.id}
+        name={flat.name}
+        subtitle={
+          tab === 'week'
+            ? t('week.title', {
+                start: formatDay(weekStartDate(flat.startDate, weekIndex), locale),
+                end: formatDay(weekEndDate(flat.startDate, weekIndex), locale),
+              })
+            : null
+        }
+        isOwner={isOwner}
+        savedFlats={savedFlats}
+        renameBusy={renameBusy}
+        renameError={renameError}
+        onRename={(name) => onRenameFlat(name, flat.inviteCode)}
+        onSwitchFlat={onSwitchFlat}
+        onChangeFlat={onChangeFlat}
+        onOpenSwitcher={onOpenSwitcher}
+      />
+      <OfflineNotice offline={!online} />
+    </Stack>
+  )
+
   return (
     <>
-      <Stack spacing={2} sx={{ pb: PAGE_END_PADDING }}>
-        <FlatHeader
-          // A new tab closes the renaming that was left open. Its own key: the content of the tab below
-          // is keyed by the tab too, and two siblings with one key leave stale copies on the screen
-          key={`header-${tab}`}
-          flatId={flat.id}
-          name={flat.name}
-          subtitle={
-            tab === 'week'
-              ? t('week.title', {
-                  start: formatDay(weekStartDate(flat.startDate, weekIndex), locale),
-                  end: formatDay(weekEndDate(flat.startDate, weekIndex), locale),
-                })
-              : null
-          }
-          isOwner={isOwner}
-          savedFlats={savedFlats}
-          renameBusy={renameBusy}
-          renameError={renameError}
-          onRename={(name) => onRenameFlat(name, flat.inviteCode)}
-          onSwitchFlat={onSwitchFlat}
-          onChangeFlat={onChangeFlat}
-          onOpenSwitcher={onOpenSwitcher}
-        />
-        <OfflineNotice offline={!online} />
+      <Box sx={{ pb: PAGE_END_PADDING }}>
         {/* key={tab} unmounts and remounts the m.div, triggering the animation on every tab switch */}
         <m.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
-          <Stack spacing={2}>
-            {tab === 'week' ? (
-              <>
-                {saveError ? <Alert severity="error">{saveError}</Alert> : null}
-                {showPeriodBanner && flat.periodClose ? (
-                  <ExpensePeriodBanner
-                    closeDate={flat.periodClose.nextCloseDate}
-                    onSettleExpenses={() => navigation.go({ ...place, tab: 'expenses' })}
-                  />
-                ) : null}
-                <TakeoverNotices notices={notices} />
-                <ThisWeek
-                  weekIndex={weekIndex}
-                  startsOn={weekStartDate(flat.startDate, weekIndex)}
-                  assignments={assignments}
-                  completions={done}
-                  currentMember={names.get(session.memberId) ?? ''}
-                  colors={Object.fromEntries(members.map((member) => [member.name, member.color]))}
-                  today={toIsoDate(now)}
-                  mood={iRest && mine === 0 ? 'sleepy' : mood}
-                  resting={iRest}
-                  upcoming={upcoming}
-                  mascotBubble={mascotBubble}
-                  onMascotBubble={
-                    speechCase === 'angryDebts'
-                      ? () => navigation.go({ ...place, tab: 'history', layer: null })
-                      : undefined
-                  }
-                  takenFrom={takenFrom}
-                  nextZones={myNextZones}
-                  onMarkDone={markDone}
-                  onUndoDone={onUndoDone}
-                  layer={place.layer}
-                  onOpenLayer={openLayer}
-                  onCloseLayer={closeLayer}
-                  onBackLayer={backLayer}
+          {tab === 'week' ? (
+            <>
+              <ThisWeek
+                header={header}
+                notices={
+                  <>
+                    {saveError ? <Alert severity="error">{saveError}</Alert> : null}
+                    {showPeriodBanner && flat.periodClose ? (
+                      <ExpensePeriodBanner
+                        closeDate={flat.periodClose.nextCloseDate}
+                        onSettleExpenses={() => navigation.go({ ...place, tab: 'expenses' })}
+                      />
+                    ) : null}
+                    <TakeoverNotices notices={notices} />
+                    {resting.length > 0 ? (
+                      <Typography color="text.secondary">
+                        {t('week.resting', { names: resting.join(', ') })}
+                      </Typography>
+                    ) : null}
+                  </>
+                }
+                weekIndex={weekIndex}
+                startsOn={weekStartDate(flat.startDate, weekIndex)}
+                assignments={assignments}
+                completions={done}
+                currentMember={names.get(session.memberId) ?? ''}
+                colors={Object.fromEntries(members.map((member) => [member.name, member.color]))}
+                today={toIsoDate(now)}
+                mood={iRest && mine === 0 ? 'sleepy' : mood}
+                resting={iRest}
+                upcoming={upcoming}
+                mascotBubble={mascotBubble}
+                onMascotBubble={
+                  speechCase === 'angryDebts'
+                    ? () => navigation.go({ ...place, tab: 'history', layer: null })
+                    : undefined
+                }
+                takenFrom={takenFrom}
+                nextZones={myNextZones}
+                onMarkDone={markDone}
+                onUndoDone={onUndoDone}
+                layer={place.layer}
+                onOpenLayer={openLayer}
+                onCloseLayer={closeLayer}
+                onBackLayer={backLayer}
+              />
+            </>
+          ) : tab === 'history' ? (
+            <HistoryView
+              header={header}
+              mineToSettle={mine}
+              weeks={history}
+              names={Object.fromEntries(names)}
+              colors={Object.fromEntries(members.map((member) => [member.id, member.color]))}
+              currentWeek={weekIndex}
+              weekStart={(index) => weekStartDate(flat.startDate, index)}
+              people={personStats(history, weekIndex)}
+              zones={zoneStats(history, weekIndex)}
+              // The cleanings that were settled with a date show on their day, like the ones that were marked
+              calendarCompletions={[...completions, ...settledCleanings(history)]}
+              today={toIsoDate(now)}
+              settle={{
+                takeable: takeable.map((item) => ({
+                  ...item,
+                  startsOn: weekStartDate(flat.startDate, item.weekIndex),
+                })),
+                currentMemberId: session.memberId,
+                isOwner,
+                busy: settleBusy,
+                error: settleError,
+                onSettle: settleZone,
+                onUndo: undoSettlement,
+              }}
+              layer={place.layer}
+              onOpenLayer={openLayer}
+              onCloseLayer={closeLayer}
+              onBackLayer={backLayer}
+            />
+          ) : tab === 'settings' ? (
+            <SettingsView
+              header={header}
+              person={(() => {
+                const me = members.find((member) => member.id === session.memberId)
+                return me ? { name: me.name, color: me.color } : undefined
+              })()}
+              isGoogle={isGoogle}
+              accountEmail={accountEmail}
+              linkBusy={linkBusy}
+              linkError={linkError}
+              version={APP_VERSION}
+              logOutBusy={logOutBusy}
+              logOutError={logOutError}
+              onLinkGoogle={onLinkGoogle}
+              onLogOut={onLogOut}
+              isOwner={isOwner}
+              flatName={flat.name}
+              online={online}
+              onDeleteFlat={onDeleteFlat}
+              onChangeFlat={() => onChangeFlat()}
+            />
+          ) : tab === 'expenses' ? (
+            <ExpensesView
+              header={header}
+              expenses={expenses.value}
+              people={members
+                .filter((member) => member.active)
+                .sort((a, b) => a.order - b.order)
+                .map((member) => ({ id: member.id, name: member.name, color: member.color }))}
+              currentMemberId={session.memberId}
+              today={toIsoDate(now)}
+              busy={expenseAction.busy}
+              error={expenseAction.error}
+              periodCloseDate={showPeriodBanner ? flat.periodClose?.nextCloseDate : undefined}
+              flatName={flat.name}
+              onAdd={onAddExpense}
+              onEdit={onEditExpense}
+              onPay={onPayExpense}
+              onDelete={onDeleteExpense}
+              layer={place.layer}
+              onOpenLayer={openLayer}
+              onCloseLayer={closeLayer}
+              onBackLayer={backLayer}
+            />
+          ) : tab === 'members' && isOwner && editing ? (
+            <>
+              <PageBand>{header}</PageBand>
+              <PageSheet>
+                <RotationEditor
+                  people={(latest?.members ?? []).map((id) => ({ id, name: names.get(id) ?? '?' }))}
+                  zones={flat.zones}
+                  canAddPeople={members.length < 20}
+                  appliesFrom={weekStartDate(flat.startDate, weekIndex + 1)}
+                  problems={problems}
+                  busy={rotationBusy}
+                  error={rotationError}
+                  onSave={submitRotation}
+                  onCancel={() => {
+                    setProblems([])
+                    navigation.close({ ...place, editing: false })
+                  }}
                 />
-                {resting.length > 0 ? (
-                  <Typography color="text.secondary">
-                    {t('week.resting', { names: resting.join(', ') })}
-                  </Typography>
-                ) : null}
-              </>
-            ) : tab === 'history' ? (
-              <HistoryView
-                weeks={history}
-                names={Object.fromEntries(names)}
-                colors={Object.fromEntries(members.map((member) => [member.id, member.color]))}
-                currentWeek={weekIndex}
-                weekStart={(index) => weekStartDate(flat.startDate, index)}
-                people={personStats(history, weekIndex)}
-                zones={zoneStats(history, weekIndex)}
-                // The cleanings that were settled with a date show on their day, like the ones that were marked
-                calendarCompletions={[...completions, ...settledCleanings(history)]}
-                today={toIsoDate(now)}
-                settle={{
-                  takeable: takeable.map((item) => ({
-                    ...item,
-                    startsOn: weekStartDate(flat.startDate, item.weekIndex),
-                  })),
-                  currentMemberId: session.memberId,
-                  isOwner,
-                  busy: settleBusy,
-                  error: settleError,
-                  onSettle: settleZone,
-                  onUndo: undoSettlement,
-                }}
-                layer={place.layer}
-                onOpenLayer={openLayer}
-                onCloseLayer={closeLayer}
-                onBackLayer={backLayer}
-              />
-            ) : tab === 'settings' ? (
-              <SettingsView
-                isGoogle={isGoogle}
-                accountEmail={accountEmail}
-                linkBusy={linkBusy}
-                linkError={linkError}
-                version={APP_VERSION}
-                logOutBusy={logOutBusy}
-                logOutError={logOutError}
-                onLinkGoogle={onLinkGoogle}
-                onLogOut={onLogOut}
-                isOwner={isOwner}
-                flatName={flat.name}
-                online={online}
-                onDeleteFlat={onDeleteFlat}
-                onChangeFlat={() => onChangeFlat()}
-              />
-            ) : tab === 'expenses' ? (
-              <ExpensesView
-                expenses={expenses.value}
-                people={members
-                  .filter((member) => member.active)
-                  .sort((a, b) => a.order - b.order)
-                  .map((member) => ({ id: member.id, name: member.name, color: member.color }))}
-                currentMemberId={session.memberId}
-                today={toIsoDate(now)}
-                busy={expenseAction.busy}
-                error={expenseAction.error}
-                periodCloseDate={showPeriodBanner ? flat.periodClose?.nextCloseDate : undefined}
-                flatName={flat.name}
-                onAdd={onAddExpense}
-                onEdit={onEditExpense}
-                onPay={onPayExpense}
-                onDelete={onDeleteExpense}
-                layer={place.layer}
-                onOpenLayer={openLayer}
-                onCloseLayer={closeLayer}
-                onBackLayer={backLayer}
-              />
-            ) : tab === 'members' && isOwner && editing ? (
-              <RotationEditor
-                people={(latest?.members ?? []).map((id) => ({ id, name: names.get(id) ?? '?' }))}
-                zones={flat.zones}
-                canAddPeople={members.length < 20}
-                appliesFrom={weekStartDate(flat.startDate, weekIndex + 1)}
-                problems={problems}
-                busy={rotationBusy}
-                error={rotationError}
-                onSave={submitRotation}
-                onCancel={() => {
-                  setProblems([])
-                  navigation.close({ ...place, editing: false })
-                }}
-              />
-            ) : tab === 'members' ? (
-              <>
+              </PageSheet>
+            </>
+          ) : tab === 'members' ? (
+            <>
+              <PageBand>
+                {header}
+                <InviteCode code={flat.inviteCode} appUrl={window.location.origin} />
+              </PageBand>
+              <PageSheet>
                 <MembersList
                   members={members
                     .filter((member) => member.active)
@@ -1026,13 +1055,13 @@ const FlatContent = ({
                   onHandOver={(newOwnerUid) => onHandOver(newOwnerUid, flat.inviteCode)}
                   onChangeColor={onChangeColor}
                 />
-                <InviteCode code={flat.inviteCode} appUrl={window.location.origin} />
                 {isOwner ? (
                   <Button
                     ref={focusEditButton}
-                    variant="contained"
+                    // A plain surface: the main button of the section is the share of the code, above
                     fullWidth
                     startIcon={<EditIcon />}
+                    sx={{ bgcolor: 'background.paper', boxShadow: SURFACE_SHADOW }}
                     onClick={() => {
                       editorOpenedFromButton.current = true
                       navigation.go({ ...place, editing: true })
@@ -1041,11 +1070,11 @@ const FlatContent = ({
                     {t('rotation.edit')}
                   </Button>
                 ) : null}
-              </>
-            ) : null}
-          </Stack>
+              </PageSheet>
+            </>
+          ) : null}
         </m.div>
-      </Stack>
+      </Box>
       <BottomTabs
         value={tab}
         historyCount={mine}

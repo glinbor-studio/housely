@@ -74,7 +74,7 @@ await shot(page, 'history')
 await openTab(page, 'People')
 await shot(page, 'people')
 await openTab(page, 'Expenses')
-await page.getByRole('heading', { name: /^expenses$/i }).waitFor()
+await page.getByRole('button', { name: /add expense/i }).waitFor()
 await shot(page, 'expenses')
 
 await openTab(page, 'Week')
