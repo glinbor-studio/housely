@@ -215,6 +215,23 @@ describe('HistoryView settling', () => {
     expect(screen.getByText('Before joining')).toBeTruthy()
   })
 
+  it('keeps the title of the missed cleanings on one line: sharing the list is a button with its icon', () => {
+    setup()
+    const share = screen.getByRole('button', { name: 'Share list' })
+    expect(share.textContent).toBe('')
+  })
+
+  it('draws the cleanings done as quiet outlined marks, and the missed ones filled, which need a look', async () => {
+    setup({
+      completions: [{ weekIndex: 0, zone: 'Kitchen', memberId: 'm0', doneAt: '2026-10-14' }],
+      view: 'list',
+    })
+    const done = screen.getByText(/^Done/).closest('.MuiChip-root')!
+    expect(done.className).toContain('MuiChip-outlined')
+    const missed = screen.getAllByText('Missed')[0].closest('.MuiChip-root')!
+    expect(missed.className).toContain('MuiChip-filled')
+  })
+
   it('does not paint "Yours" in red: red says error, and this only says whose turn it is', () => {
     setup()
     const chip = screen.getByText('Yours').closest('.MuiChip-root')

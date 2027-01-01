@@ -250,6 +250,7 @@ const HistoryList = ({
                             <Chip
                               size="small"
                               color="success"
+                              variant="outlined"
                               label={t('week.done', { date: day(entry.doneAt) })}
                             />
                           ) : settlement ? (
@@ -370,7 +371,7 @@ const SettleSection = ({
             <Typography variant="h6" component="h3">
               {t('settle.section')}
             </Typography>
-            <ShareButton message={shameMessage} label={t('whatsapp.shame.share')} size="small" />
+            <ShareButton message={shameMessage} label={t('whatsapp.shame.share')} iconOnly />
           </Stack>
           {visibleMissed.map(({ week, entry }, index) => {
             const layerKey = settleLayer(week.weekIndex, entry.zone)
