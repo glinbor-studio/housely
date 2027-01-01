@@ -113,7 +113,7 @@ sequenceDiagram
   Note over FS: any signed-in identity can get a code, never list them
   J->>FS: read members (names and colors)
   J->>FS: batch: claim a member (uid), users/{uid}, userFlats
-  Note over FS: member update: uid was null, only uid, color and hasGoogle change
+  Note over FS: member update: uid was null, only uid, color, hasGoogle and joinedOn (the first time) change
   Note over FS: users create: getAfter(member).uid is the caller and it was unclaimed before
   FS-->>J: member of the flat
   J->>FS: set completions/{week}_{zone}

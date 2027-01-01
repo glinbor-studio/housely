@@ -29,21 +29,23 @@ The bar at the bottom has five sections:
 The language (Spanish or English) follows the phone and can be changed in *Settings*.
 
 == Create a home
-The first person does this and needs a Google account, so the home can always be found again from a new phone.. Tap *Create a home* and then *Continue with Google*.. The wizard has three steps. Step 1: type the home name and pick the day the rotation starts. The calendar shows how week 1 and week 2 would run.. Step 2: type the people *in rotation order*, tick the circle next to *your* name and choose your color.. Step 3: review the zones (default: living room, kitchen and bathroom). You can add or remove some. Zone names cannot contain `/`.. Tap *Create home*. You will see the 6-character *invite code*: share it with your housemates.
+The first person does this and needs a Google account, so the home can always be found again from a new phone.. Tap *Create a home* and then *Continue with Google*.. The wizard has three steps. Step 1: type the home name and pick the day the rotation starts. The calendar shows how week 1 and week 2 would run.. Step 2: type the people *in rotation order*, tick the circle next to *your* name and choose your color.. Step 3: review the zones (default: living room, kitchen and bathroom). You can add or remove some. Zone names cannot contain `/`.. Tap *Create home*. You will see the 6-character *invite code*: share it with your housemates. It is always under *People*, with *Copy code* and *Share code*.
 
 An account can create up to three homes.
 
 == Join a home
-Housemates do not need Google.. Tap *Join a home* and enter the code.. Pick your name from those still free and choose a color nobody has.. From then on the home opens by itself every time you come in.
+Housemates do not need Google.. Tap *Join a home* and enter the code.. Pick your name from those still free and choose a color nobody has. If every name is taken, ask the owner to add you.. From then on the home opens by itself every time you come in.
+
+If you join a home that was already running, the weeks before you joined are not counted against you: in *History* they say *Before joining*.
 
 If you are not signed in with Google, a banner offers to *link Google* so you can get back to the home from another phone. It is optional.
 
 == Every week
-* Under *Week* you see which zone each person has, and yours is highlighted. A line tells you which zone you have next week.
-* When you clean, tap *Mark as done*. The proposed date is today and can be changed. If you make a mistake, change the date or *Undo*.
+* Under *Week* you see which zone each person has, and yours is highlighted. A line under *Next week* tells you which zones you have next.
+* When you clean, tap *Mark as done* (the first zone of yours still to do has it highlighted). The proposed date is today and can be changed. If you make a mistake, change the date or *Undo*.
 * The others see it instantly, even if you are offline: it is saved when you get a connection again.
 * If there are more people than zones, whoever has no zone appears as *Free this week*. Over time everybody cleans the same amount: in a full cycle each person cleans each zone once.
-* Housy, the mascot, shows how the week goes. It is happy when everything is clean and angry when you have cleanings to settle.
+* Housy, the mascot, shows how the week goes. It is happy when everything is clean and angry when you have cleanings from earlier weeks to settle.
 * You can share the week's rotation on WhatsApp.
 
 == History and settling cleanings
@@ -56,7 +58,7 @@ When a week ends and a zone was not cleaned, it appears under *Cleanings nobody 
 * *I was not at home*: you were away.
 * *Make up with another cleaning*: you take a cleaning of a housemate in the running week or a later one, picked on the calendar, and they do not have to do it.
 
-Everybody sees how each cleaning was settled, with an optional note. Whoever settled it, or the owner, can *Undo* it. When someone has no pending cleanings left, the app offers a WhatsApp message to say so; the list of pending ones can also be shared.
+Everybody sees how each cleaning was settled, with an optional note. Whoever settled it, or the owner, can *Undo* it. When someone has no pending cleanings left, the app offers a WhatsApp message to say so; the list of pending ones can also be shared with the share button next to its title.
 
 == Expenses
 Under *Expenses* anyone can add an expense: what it was for, the amount, who paid and who it is split between (everybody equally by default). The app works out the balances and who has to pay whom to settle up. Press *Mark as paid* to record a payment. Whoever added an expense can edit or delete it.
