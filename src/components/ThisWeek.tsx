@@ -252,7 +252,7 @@ export const ThisWeek = ({
                         px: 1,
                         borderRadius: `${RADIUS.small}px`,
                         typography: 'caption',
-                        fontWeight: 800,
+                        fontWeight: 700,
                         bgcolor: 'action.selected',
                         color: 'text.primary',
                       }}

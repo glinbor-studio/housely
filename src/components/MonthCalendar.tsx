@@ -223,7 +223,7 @@ export const MonthCalendar = ({
                                 display: 'grid',
                                 placeItems: 'center',
                                 fontSize: 10,
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 bgcolor: color,
                                 color: readableOn(color),
                               }}
@@ -233,7 +233,7 @@ export const MonthCalendar = ({
                           )
                         })}
                         {day.entries.length > MAX_MARKS ? (
-                          <Box component="span" sx={{ fontSize: 10, fontWeight: 800 }}>
+                          <Box component="span" sx={{ fontSize: 10, fontWeight: 700 }}>
                             {`+${day.entries.length - MAX_MARKS}`}
                           </Box>
                         ) : null}
@@ -249,7 +249,7 @@ export const MonthCalendar = ({
 
       {detail ? (
         <Stack component="section" role="region" aria-label={longDate(detail.date)} spacing={1}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {longDate(detail.date)}
           </Typography>
           {detail.entries.length === 0 ? (

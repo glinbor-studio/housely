@@ -53,7 +53,7 @@ export const ColorPicker = ({ value, takenBy, busy, onChange }: ColorPickerProps
               bgcolor: hex,
               color: readableOn(hex),
               font: 'inherit',
-              fontWeight: 800,
+              fontWeight: 700,
               cursor: 'pointer',
               display: 'grid',
               placeItems: 'center',

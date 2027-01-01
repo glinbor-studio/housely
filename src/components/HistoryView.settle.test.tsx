@@ -209,6 +209,13 @@ describe('HistoryView settling', () => {
     expect(chip?.className).not.toContain('MuiChip-colorError')
   })
 
+  it('marks your missed zones with "Yours" and their button only: no colored edge on the row', () => {
+    setup()
+    const row = screen.getByText('Yours').closest('[data-missed]') as HTMLElement
+    expect(row).toBeTruthy()
+    expect(getComputedStyle(row).borderLeftStyle).not.toBe('solid')
+  })
+
   it('says how a zone was settled in the line of the zone, not in a pill that wraps', () => {
     setup({ settlements: [{ weekIndex: 0, zone: 'Kitchen', kind: 'away', memberId: 'm0' }] })
     const how = screen.getByText('Not at home')

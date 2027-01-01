@@ -74,7 +74,7 @@ export const WeekCalendar = ({ cleanings, today, selected, onPick }: WeekCalenda
         <Typography
           variant="subtitle1"
           component="h4"
-          sx={{ fontWeight: 800, '&::first-letter': { textTransform: 'uppercase' } }}
+          sx={{ fontWeight: 700, '&::first-letter': { textTransform: 'uppercase' } }}
         >
           {title}
         </Typography>

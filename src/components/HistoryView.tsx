@@ -203,7 +203,7 @@ const HistoryList = ({
                     <Typography
                       variant="subtitle1"
                       component="h3"
-                      sx={{ fontWeight: 800, flexGrow: 1 }}
+                      sx={{ fontWeight: 700, flexGrow: 1 }}
                     >
                       {t('history.weekOf', {
                         date: day(week.startsOn),
@@ -371,14 +371,9 @@ const SettleSection = ({
               <Appear key={`${week.weekIndex}_${entry.zone}`} enabled={index >= MAX_SETTLE_SHOWN}>
                 <Stack
                   spacing={1}
-                  // The zones of the person stand out with a red edge and "Yours"; the others stay quiet
-                  sx={{
-                    borderLeft: 4,
-                    borderColor:
-                      entry.memberId === settle.currentMemberId ? 'error.main' : 'transparent',
-                    pl: 1.5,
-                    py: 0.5,
-                  }}
+                  data-missed=""
+                  // The zones of the person say "Yours" and have the button; the others stay quiet
+                  sx={{ py: 0.5 }}
                 >
                   <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                     <ZoneIcon zone={entry.zone} color="action" />
@@ -562,15 +557,10 @@ const SettleSection = ({
                       {/* How it was settled is a line of its own: inside a pill it wrapped on narrow phones */}
                       <Typography
                         variant="body2"
-                        sx={(theme) => ({
+                        sx={{
                           fontWeight: 600,
-                          color:
-                            settlement.kind === 'away'
-                              ? theme.palette.text.secondary
-                              : theme.palette.mode === 'dark'
-                                ? theme.palette.success.light
-                                : theme.palette.success.dark,
-                        })}
+                          color: settlement.kind === 'away' ? 'text.secondary' : 'success.main',
+                        }}
                       >
                         {settlementLabel(t, names, settlement, day, weekStart)}
                       </Typography>

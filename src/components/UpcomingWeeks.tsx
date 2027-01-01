@@ -40,7 +40,7 @@ export const UpcomingWeeks = ({ weeks }: UpcomingWeeksProps) => {
           textAlign: 'left',
         }}
       >
-        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 800 }}>
+        <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }}>
           {t('week.upcoming')}
         </Typography>
         <Box
