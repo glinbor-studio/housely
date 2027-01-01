@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { ThemeProvider } from '@mui/material'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getLocale, setLocale } from '../i18n/i18n'
@@ -95,6 +95,14 @@ describe('SettingsView', () => {
       expect(button.className).toContain('MuiButton-outlined')
       expect(button.className).toContain('MuiButton-colorError')
     }
+  })
+
+  it('offers to change home in the section of the home, for every member, and not in the account', () => {
+    setup()
+    const home = screen.getByRole('region', { name: 'This home' })
+    expect(within(home).getByRole('button', { name: /^change home$/i })).toBeTruthy()
+    const account = screen.getByRole('region', { name: 'Account' })
+    expect(within(account).queryByRole('button', { name: /^change home$/i })).toBeNull()
   })
 
   it('asks to confirm before logging out, and nothing happens if it is given up', async () => {

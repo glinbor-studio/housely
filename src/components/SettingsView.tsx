@@ -137,9 +137,6 @@ export const SettingsView = ({
               </>
             )}
             {linkError ? <Alert severity="error">{linkError}</Alert> : null}
-            <Button variant="outlined" onClick={onChangeFlat}>
-              {t('flats.change')}
-            </Button>
             <Button variant="outlined" color="error" onClick={() => setConfirmingLogOut(true)}>
               {t('settings.logOut')}
             </Button>
@@ -162,57 +159,62 @@ export const SettingsView = ({
         </CardContent>
       </Card>
 
-      {isOwner ? (
-        <Card variant="outlined" component="section" aria-label={t('settings.flat')}>
-          <CardContent>
-            <Stack spacing={1}>
-              <Typography variant="h6" component="h2">
-                {t('settings.flat')}
-              </Typography>
-              <Button
-                variant="outlined"
-                color="error"
-                disabled={!online}
-                onClick={() => setConfirmingDelete(true)}
-              >
-                {t('settings.deleteFlat')}
-              </Button>
-              {online ? null : (
-                <Typography variant="caption" color="text.secondary">
-                  {t('settings.deleteFlatOffline')}
-                </Typography>
-              )}
-              <Dialog open={confirmingDelete} onClose={closeDelete} fullWidth>
-                <DialogTitle>{t('settings.deleteFlat')}</DialogTitle>
-                <DialogContent>
-                  <DialogContentText>
-                    {t('settings.deleteFlatWarning', { name: flatName })}
-                  </DialogContentText>
-                  <TextField
-                    autoFocus
-                    fullWidth
-                    margin="dense"
-                    label={t('settings.deleteFlatType')}
-                    value={typedName}
-                    onChange={(event) => setTypedName(event.target.value)}
-                    autoComplete="off"
-                  />
-                </DialogContent>
-                <DialogActions>
-                  <Button onClick={closeDelete}>{t('common.cancel')}</Button>
-                  <Button
-                    color="error"
-                    disabled={typedName.trim() !== flatName || !online}
-                    onClick={onDeleteFlat}
-                  >
-                    {t('settings.deleteFlatConfirm')}
-                  </Button>
-                </DialogActions>
-              </Dialog>
-            </Stack>
-          </CardContent>
-        </Card>
-      ) : null}
+      <Card variant="outlined" component="section" aria-label={t('settings.flat')}>
+        <CardContent>
+          <Stack spacing={1}>
+            <Typography variant="h6" component="h2">
+              {t('settings.flat')}
+            </Typography>
+            <Button variant="outlined" onClick={onChangeFlat}>
+              {t('flats.change')}
+            </Button>
+            {isOwner ? (
+              <>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  disabled={!online}
+                  onClick={() => setConfirmingDelete(true)}
+                >
+                  {t('settings.deleteFlat')}
+                </Button>
+                {online ? null : (
+                  <Typography variant="caption" color="text.secondary">
+                    {t('settings.deleteFlatOffline')}
+                  </Typography>
+                )}
+                <Dialog open={confirmingDelete} onClose={closeDelete} fullWidth>
+                  <DialogTitle>{t('settings.deleteFlat')}</DialogTitle>
+                  <DialogContent>
+                    <DialogContentText>
+                      {t('settings.deleteFlatWarning', { name: flatName })}
+                    </DialogContentText>
+                    <TextField
+                      autoFocus
+                      fullWidth
+                      margin="dense"
+                      label={t('settings.deleteFlatType')}
+                      value={typedName}
+                      onChange={(event) => setTypedName(event.target.value)}
+                      autoComplete="off"
+                    />
+                  </DialogContent>
+                  <DialogActions>
+                    <Button onClick={closeDelete}>{t('common.cancel')}</Button>
+                    <Button
+                      color="error"
+                      disabled={typedName.trim() !== flatName || !online}
+                      onClick={onDeleteFlat}
+                    >
+                      {t('settings.deleteFlatConfirm')}
+                    </Button>
+                  </DialogActions>
+                </Dialog>
+              </>
+            ) : null}
+          </Stack>
+        </CardContent>
+      </Card>
 
       <Typography variant="body2" color="text.secondary">
         {t('settings.version', { version })}
