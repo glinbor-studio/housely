@@ -141,6 +141,8 @@ test('the back button goes to the previous section and closes the views that wer
   await openTab(page, 'People')
   await openTab(page, 'Expenses')
   await expect(page.getByRole('heading', { name: /^expenses$/i })).toBeVisible()
+  // Changing section replaces the page: the name of the home is there once, not once per visited section
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
   // Back closes the expenses, not the app
   await page.goBack()

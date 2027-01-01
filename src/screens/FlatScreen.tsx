@@ -864,8 +864,9 @@ const FlatContent = ({
     <>
       <Stack spacing={2} sx={{ pb: 12 }}>
         <FlatHeader
-          // A new tab closes the renaming that was left open
-          key={tab}
+          // A new tab closes the renaming that was left open. Its own key: the content of the tab below
+          // is keyed by the tab too, and two siblings with one key leave stale copies on the screen
+          key={`header-${tab}`}
           flatId={flat.id}
           name={flat.name}
           subtitle={
