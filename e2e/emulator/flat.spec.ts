@@ -218,6 +218,30 @@ test('every section fits the phone: no horizontal scroll and no layout shift', a
   expect(shifts).toBeLessThan(0.1)
 })
 
+test('on the smallest phone every section keeps its name whole and nothing sticks out', async ({
+  page,
+}) => {
+  await createFlat(page, uniqueName())
+  await page.setViewportSize({ width: 320, height: 640 })
+  const nav = page.getByRole('navigation', { name: /sections/i })
+  for (const tab of ['Week', 'History', 'People', 'Expenses', 'Settings'] as const) {
+    await openTab(page, tab)
+    // A name cut with "…" makes people guess the section, which is why the names are there
+    const cut = await nav.evaluate((bar) =>
+      [...bar.querySelectorAll('span')]
+        .filter((name) => name.children.length === 0 && name.scrollWidth > name.clientWidth)
+        .map((name) => name.textContent),
+    )
+    expect(cut, `names cut on ${tab}`).toEqual([])
+    const outside = await page.evaluate(() =>
+      [...document.body.querySelectorAll('*')]
+        .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+        .map((element) => (element.textContent ?? '').trim().slice(0, 30)),
+    )
+    expect(outside, `${tab} has something past the right edge`).toEqual([])
+  }
+})
+
 test('no screen has accessibility violations (axe, WCAG 2 A and AA)', async ({ page }) => {
   const check = async (screen: string) => {
     // Cards fade in: measured halfway, their text would look paler than it is
