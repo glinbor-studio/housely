@@ -12,6 +12,7 @@ import { useTranslation } from '../i18n/useTranslation'
 import { ArrowRightIcon, SuitcaseIcon, SwapIcon } from './icons'
 import { WeekCalendar, type PickableCleaning } from './WeekCalendar'
 import { ZoneIcon } from './ZoneIcon'
+import { RADIUS } from '../theme'
 
 // What the person chose. Who recorded it and which zone it is are added by the screen.
 export type SettleInput = Pick<Settlement, 'kind' | 'tookWeek' | 'tookZone' | 'note'>
@@ -332,7 +333,7 @@ const cardSx = {
   gap: 2,
   p: 1.5,
   border: 2,
-  borderRadius: 2,
+  borderRadius: `${RADIUS.medium}px`,
   borderColor: 'divider',
   bgcolor: 'transparent',
   color: 'text.primary',

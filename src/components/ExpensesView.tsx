@@ -1,4 +1,4 @@
-import { MIN_TOUCH_TARGET, SIZE } from '../theme'
+import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
 import { BalanceBars, PaymentFlows, Person } from './ExpenseCharts'
 import { ShareButton } from './ShareButton'
@@ -311,7 +311,7 @@ export const ExpensesView = ({
                           width: SIZE.avatarMd,
                           height: SIZE.avatarMd,
                           flexShrink: 0,
-                          borderRadius: 2,
+                          borderRadius: `${RADIUS.medium}px`,
                           display: 'grid',
                           placeItems: 'center',
                           bgcolor: 'action.hover',

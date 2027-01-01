@@ -127,7 +127,7 @@ export const CreateFlatForm = ({
           aria-hidden="true"
           variant="determinate"
           value={((step + 1) / STEPS) * 100}
-          sx={{ height: 8, borderRadius: 4 }}
+          sx={{ height: 8 }}
         />
       </Stack>
 

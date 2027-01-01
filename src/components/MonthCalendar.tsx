@@ -1,5 +1,5 @@
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
-import { MIN_TOUCH_TARGET, SIZE } from '../theme'
+import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
@@ -160,10 +160,10 @@ export const MonthCalendar = ({
                       bgcolor: inCycle
                         ? (theme) => alpha(theme.palette.primary.main, 0.14)
                         : 'transparent',
-                      borderTopLeftRadius: bandStart ? 16 : 0,
-                      borderBottomLeftRadius: bandStart ? 16 : 0,
-                      borderTopRightRadius: bandEnd ? 16 : 0,
-                      borderBottomRightRadius: bandEnd ? 16 : 0,
+                      borderTopLeftRadius: bandStart ? `${RADIUS.medium}px` : 0,
+                      borderBottomLeftRadius: bandStart ? `${RADIUS.medium}px` : 0,
+                      borderTopRightRadius: bandEnd ? `${RADIUS.medium}px` : 0,
+                      borderBottomRightRadius: bandEnd ? `${RADIUS.medium}px` : 0,
                       // A thin gap where the week begins and ends: the next week does not run into it
                       borderLeft: bandStart ? '2px solid transparent' : 0,
                       borderRight: bandEnd ? '2px solid transparent' : 0,
@@ -187,7 +187,7 @@ export const MonthCalendar = ({
                         border: 2,
                         borderColor:
                           day.isToday || selected === day.date ? 'primary.main' : 'transparent',
-                        borderRadius: 3,
+                        borderRadius: `${RADIUS.medium}px`,
                         bgcolor: 'transparent',
                         color: day.inMonth ? 'text.primary' : 'text.secondary',
                         font: 'inherit',

@@ -1,5 +1,5 @@
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
-import { MIN_TOUCH_TARGET, SIZE } from '../theme'
+import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import {
@@ -91,7 +91,7 @@ const MascotBubble = ({ text, onPress }: { text: string; onPress?: () => void })
       color: 'text.primary',
       border: 1,
       borderColor: 'divider',
-      borderRadius: 2,
+      borderRadius: `${RADIUS.large}px`,
       // Room around the text: at 8 x 4 px it sat against the border and read as cramped
       px: 1.5,
       py: 1,
@@ -281,7 +281,7 @@ export const ThisWeek = ({
                         component="span"
                         sx={{
                           px: 1,
-                          borderRadius: 999,
+                          borderRadius: `${RADIUS.small}px`,
                           typography: 'caption',
                           fontWeight: 800,
                           bgcolor: (theme) => alpha(theme.palette.primary.main, 0.16),

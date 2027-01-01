@@ -1,7 +1,7 @@
 import { Avatar, Box, Button, Stack, Typography } from '@mui/material'
 import { readableOn } from '../domain/color'
 import { useTranslation } from '../i18n/useTranslation'
-import { SIZE } from '../theme'
+import { SIZE, RADIUS } from '../theme'
 import { ArrowRightIcon } from './icons'
 
 // The sentence that says it all, for who cannot see the drawing: it stays in the page but out of sight
@@ -80,7 +80,7 @@ export const BalanceBars = ({ people, net, euros }: BalanceBarsProps) => {
                 sx={{
                   position: 'relative',
                   height: 12,
-                  borderRadius: 6,
+                  borderRadius: `${RADIUS.small}px`,
                   bgcolor: 'action.hover',
                   overflow: 'hidden',
                 }}

@@ -175,7 +175,7 @@ const HistoryList = ({
                 variant="determinate"
                 value={zone.assigned > 0 ? Math.round((zone.done / zone.assigned) * 100) : 0}
                 aria-label={t('history.progress', { done: zone.done, assigned: zone.assigned })}
-                sx={{ height: 8, borderRadius: 4 }}
+                sx={{ height: 8 }}
               />
             </Stack>
           ))}

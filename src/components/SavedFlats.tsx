@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import { useTranslation } from '../i18n/useTranslation'
-import { MIN_TOUCH_TARGET, SIZE } from '../theme'
+import { MIN_TOUCH_TARGET, SIZE, RADIUS } from '../theme'
 import { ChevronDownIcon } from './icons'
 
 interface SavedFlatItem {
@@ -74,7 +74,7 @@ const SavedFlatRow = ({ flat, current, onOpen }: SavedFlatRowProps) => {
           minHeight: MIN_TOUCH_TARGET,
           p: 1.5,
           border: 2,
-          borderRadius: 3,
+          borderRadius: `${RADIUS.medium}px`,
           borderColor: current ? 'primary.main' : 'divider',
           bgcolor: (theme) =>
             current ? alpha(theme.palette.primary.main, 0.1) : theme.palette.background.paper,

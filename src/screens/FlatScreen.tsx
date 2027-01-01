@@ -15,6 +15,7 @@ import { MembersList } from '../components/MembersList'
 import { SaveAccessBanner } from '../components/SaveAccessBanner'
 import { ThisWeek } from '../components/ThisWeek'
 import { ExpensesView } from '../components/ExpensesView'
+import { PAGE_END_PADDING } from '../theme'
 import { FlatHeader } from '../components/FlatHeader'
 import { EditIcon } from '../components/icons'
 import type { ExpenseDraft } from '../components/ExpenseForm'
@@ -862,7 +863,7 @@ const FlatContent = ({
 
   return (
     <>
-      <Stack spacing={2} sx={{ pb: 12 }}>
+      <Stack spacing={2} sx={{ pb: PAGE_END_PADDING }}>
         <FlatHeader
           // A new tab closes the renaming that was left open. Its own key: the content of the tab below
           // is keyed by the tab too, and two siblings with one key leave stale copies on the screen
