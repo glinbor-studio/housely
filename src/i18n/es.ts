@@ -252,8 +252,7 @@ export const es: Record<keyof typeof en, string> = {
   'google.error.unknown': 'No se ha podido iniciar sesión con Google. Inténtalo de nuevo.',
 
   // Save access banner
-  'saveAccess.text':
-    'Guarda tu acceso: vincula tu cuenta de Google (opcional) para poder volver a este hogar desde otro dispositivo.',
+  'saveAccess.text': 'Vincula Google para volver a este hogar desde otro móvil. Es opcional.',
   'saveAccess.notNow': 'Ahora no',
   'saveAccess.link': 'Vincular Google',
   'saveAccess.linking': 'Vinculando...',

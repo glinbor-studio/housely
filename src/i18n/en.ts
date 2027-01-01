@@ -250,8 +250,7 @@ export const en = {
   'google.error.unknown': 'Could not sign in with Google. Try again.',
 
   // Save access banner
-  'saveAccess.text':
-    'Save your access: link your Google account (optional) so you can get back to this home from another phone.',
+  'saveAccess.text': 'Link Google to get back to this home from another phone. It is optional.',
   'saveAccess.notNow': 'Not now',
   'saveAccess.link': 'Link Google',
   'saveAccess.linking': 'Linking...',

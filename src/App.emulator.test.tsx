@@ -92,7 +92,7 @@ describe('App', () => {
     // With 3 zones and 2 people the creator has two zones this week
     expect(screen.getAllByText('Ana (you)').length).toBeGreaterThan(0)
     // The owner signed in with Google, so there is nothing to save
-    expect(screen.queryByText(/save your access/i)).toBeNull()
+    expect(screen.queryByText(/get back to this home from another phone/i)).toBeNull()
 
     const mark = screen.getAllByRole('button', { name: /mark as done/i })
     await userEvent.click(mark[0])

@@ -87,13 +87,13 @@ test('a housemate saves their access with Google and finds the flat from a new p
   await expect(old.getByText(name)).toBeVisible()
 
   // Housemates join anonymously and are invited, not forced, to save their access
-  await expect(old.getByText(/save your access/i)).toBeVisible()
+  await expect(old.getByText(/get back to this home from another phone/i)).toBeVisible()
   await signInWithGoogleEmulator(
     old,
     () => old.getByRole('button', { name: /link google/i }).click(),
     housemateEmail,
   )
-  await expect(old.getByText(/save your access/i)).toHaveCount(0)
+  await expect(old.getByText(/get back to this home from another phone/i)).toHaveCount(0)
   await expect(old.getByText(/Ben \(you\)/).first()).toBeVisible()
 
   // The old phone is gone: a new one signs in with the same Google account
