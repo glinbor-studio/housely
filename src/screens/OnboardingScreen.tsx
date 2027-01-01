@@ -5,7 +5,6 @@ import { GoogleGate } from '../components/GoogleGate'
 import { JoinFlat } from '../components/JoinFlat'
 import { MyFlats, type FlatChoice } from '../components/MyFlats'
 import { SavedFlats } from '../components/SavedFlats'
-import { StartBackdrop } from '../components/StartBackdrop'
 import { Welcome } from '../components/Welcome'
 import { generateInviteCode, getMondayIso, type FlatDraft } from '../domain/flat'
 import { getFirebase } from '../firebase/app'
@@ -176,7 +175,6 @@ export const OnboardingScreen = ({
 
   return (
     <>
-      <StartBackdrop />
       {view === 'google-create' ? (
         <GoogleGate
           busy={busy}

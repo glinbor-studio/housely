@@ -10,6 +10,7 @@ import {
   Typography,
 } from '@mui/material'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { normalizeDraft, validateDraft, type FlatDraft } from '../domain/flat'
 import { colorForPerson } from '../domain/palette'
 import { useTranslation } from '../i18n/useTranslation'
@@ -136,7 +137,7 @@ export const CreateFlatForm = ({
           key={step}
           initial={{ opacity: 0, x: direction * 48 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          transition={FADE}
         >
           {step === 0 ? (
             <Stack spacing={2}>

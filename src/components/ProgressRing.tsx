@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { useTranslation } from '../i18n/useTranslation'
 
 interface ProgressRingProps {
@@ -50,7 +51,7 @@ export const ProgressRing = ({ done, total, size = 132 }: ProgressRingProps) => 
           transform="rotate(-90 60 60)"
           initial={{ strokeDashoffset: CIRCUMFERENCE }}
           animate={{ strokeDashoffset: CIRCUMFERENCE * (1 - fraction) }}
-          transition={{ type: 'spring', stiffness: 80, damping: 18, delay: 0.1 }}
+          transition={FADE}
           style={{ stroke: ringColor }}
         />
       </svg>

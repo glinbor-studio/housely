@@ -15,6 +15,7 @@ import {
   Typography,
 } from '@mui/material'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { formatDay } from '../domain/dates'
 import { balances, settlementPayments, type Expense, type Payment } from '../domain/expenses'
 import { formatEuros } from '../domain/money'
@@ -289,14 +290,9 @@ export const ExpensesView = ({
                   key={expense.id}
                   component={m.li}
                   data-expense={expense.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 260,
-                    damping: 24,
-                    delay: index * 0.04,
-                  }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={FADE}
                   sx={{
                     py: 1.5,
                     borderTop: index === 0 ? 0 : 1,

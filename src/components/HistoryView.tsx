@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material'
 import { AnimatePresence, m } from 'motion/react'
+import { FADE } from '../motion'
 import { Appear } from './Appear'
 import type { CalendarCompletion } from '../domain/calendar'
 import { weekEndDate, type HistoryWeek, type PersonStats, type ZoneStats } from '../domain/history'
@@ -440,10 +441,10 @@ const SettleSection = ({
                         {debtFreeLayer === layerKey ? (
                           <m.div
                             key="free"
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
                             exit={{ opacity: 0, y: -8 }}
-                            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                            transition={FADE}
                           >
                             <Stack spacing={1}>
                               <Typography color="success.main" sx={{ fontWeight: 600 }}>
@@ -469,10 +470,10 @@ const SettleSection = ({
                         ) : (
                           <m.div
                             key="form"
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
                             exit={{ opacity: 0, y: -8 }}
-                            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                            transition={FADE}
                           >
                             <SettleForm
                               zone={entry.zone}

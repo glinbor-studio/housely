@@ -22,6 +22,7 @@ import {
   Typography,
 } from '@mui/material'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { readableOn } from '../domain/color'
 import { findCompletion, type Completion } from '../domain/completions'
 import { formatDay } from '../domain/dates'
@@ -319,16 +320,11 @@ export const ThisWeek = ({
           </Stack>
         </CardContent>
       </Card>
-      {assignments.map(({ zone, member }, index) => {
+      {assignments.map(({ zone, member }) => {
         const completion = findCompletion(completions, weekIndex, zone)
         const isMine = member === currentMember
         return (
-          <m.div
-            key={zone}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 24, delay: index * 0.06 }}
-          >
+          <m.div key={zone} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
             <Card
               variant="outlined"
               sx={{ borderColor: isMine ? 'primary.main' : undefined, borderWidth: isMine ? 2 : 1 }}

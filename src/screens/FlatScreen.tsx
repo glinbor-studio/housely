@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { signOut } from 'firebase/auth'
 import { Alert, Button, LinearProgress, Skeleton, Stack, Typography } from '@mui/material'
 import { BottomTabs, type Tab } from '../components/BottomTabs'
@@ -77,7 +78,7 @@ import {
   type MemberRecord,
 } from '../firebase/flatRepository'
 import { openGoogle } from '../firebase/googleSignIn'
-import { buzz, celebrate } from '../effects/celebrate'
+import { buzz } from '../effects/buzz'
 import { useAction } from '../hooks/useAction'
 import { useSubscription } from '../hooks/useSubscription'
 import { dismissSaveAccess, isSaveAccessDismissed } from '../storage/preferences'
@@ -812,25 +813,15 @@ const FlatContent = ({
     if (await onSaveRotation(result.plan)) navigation.close({ ...place, editing: false })
   }
 
-  // Marking the last pending zone is what makes the week clean
-  const finishesWeek = (zone: string): boolean => {
-    const pending = assignments.filter((entry) => !findCompletion(done, weekIndex, entry.zone))
-    return pending.length === 1 && pending[0].zone === zone
-  }
-
   const markDone = async (entry: Completion) => {
-    const completesTheWeek = finishesWeek(entry.zone)
     const saved = await onSave({
       weekIndex: entry.weekIndex,
       zone: entry.zone,
       memberId: session.memberId,
       doneAt: entry.doneAt,
     })
-    // Celebrate only what really got saved
-    if (saved) {
-      buzz()
-      if (completesTheWeek) await celebrate()
-    }
+    // A tick in the hand only for what really got saved
+    if (saved) buzz()
   }
 
   const onAddExpense = (draft: ExpenseDraft) =>
@@ -889,12 +880,7 @@ const FlatContent = ({
         />
         <OfflineNotice offline={!online} />
         {/* key={tab} unmounts and remounts the m.div, triggering the animation on every tab switch */}
-        <m.div
-          key={tab}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        >
+        <m.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
           <Stack spacing={2}>
             {tab === 'week' ? (
               <>
@@ -1057,25 +1043,18 @@ const FlatContent = ({
                 />
                 <InviteCode code={flat.inviteCode} appUrl={window.location.origin} />
                 {isOwner ? (
-                  <>
-                    <m.div
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                    >
-                      <Button
-                        ref={focusEditButton}
-                        variant="contained"
-                        fullWidth
-                        startIcon={<EditIcon />}
-                        onClick={() => {
-                          editorOpenedFromButton.current = true
-                          navigation.go({ ...place, editing: true })
-                        }}
-                      >
-                        {t('rotation.edit')}
-                      </Button>
-                    </m.div>
-                  </>
+                  <Button
+                    ref={focusEditButton}
+                    variant="contained"
+                    fullWidth
+                    startIcon={<EditIcon />}
+                    onClick={() => {
+                      editorOpenedFromButton.current = true
+                      navigation.go({ ...place, editing: true })
+                    }}
+                  >
+                    {t('rotation.edit')}
+                  </Button>
                 ) : null}
               </>
             ) : null}

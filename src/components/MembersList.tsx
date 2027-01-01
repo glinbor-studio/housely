@@ -21,6 +21,7 @@ import {
   Typography,
 } from '@mui/material'
 import { m } from 'motion/react'
+import { FADE } from '../motion'
 import { readableOn } from '../domain/color'
 import { useTranslation } from '../i18n/useTranslation'
 import { ColorPicker } from './ColorPicker'
@@ -86,7 +87,7 @@ export const MembersList = ({
         {t('people.title')}
       </Typography>
       <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
-        {members.map((member, index) => {
+        {members.map((member) => {
           const isMe = member.id === currentMemberId
           const avatar = (
             <Avatar
@@ -105,9 +106,9 @@ export const MembersList = ({
           return (
             <m.li
               key={member.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 24, delay: index * 0.05 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={FADE}
             >
               <Card component="div" variant="outlined">
                 <CardContent>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { alpha } from '@mui/material/styles'
 import { Alert, Avatar, Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material'
 import { AnimatePresence, m } from 'motion/react'
+import { FADE } from '../motion'
 import { MAX_NOTE, validateSettlement, type Settlement } from '../domain/settlements'
 import type { MessageKey } from '../i18n/i18n'
 import { readableOn } from '../domain/color'
@@ -52,8 +53,6 @@ const STEPS: Record<'madeUp' | 'away', Step[]> = {
 const KINDS: Array<'madeUp' | 'away'> = ['madeUp', 'away']
 
 const KIND_ICONS = { madeUp: SwapIcon, away: SuitcaseIcon }
-
-const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const
 
 // How long the week that was pressed stays highlighted before the next step (ms)
 const PICK_DELAY = 350
@@ -169,7 +168,7 @@ export const SettleForm = ({
           initial={{ opacity: 0, x: direction * 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: direction * -24 }}
-          transition={SPRING}
+          transition={FADE}
         >
           {step === 'kind' ? (
             <Stack spacing={2}>

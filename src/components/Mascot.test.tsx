@@ -51,6 +51,21 @@ describe('Mascot', () => {
     expect(angry.feet).toBe(2)
   })
 
+  it('celebrates without confetti or a party hat: the week screen stays calm', () => {
+    const { container } = render(<Mascot mood="party" />)
+    // The yellow and red of the hat and the confetti
+    expect(container.querySelector('[fill="#ffd23f"], [fill="#ff6b6b"]')).toBeNull()
+  })
+
+  it.each(['happy', 'party', 'worried', 'angry'] as const)(
+    'only breathes slowly when it is %s, never hops or shakes',
+    (mood) => {
+      const { container } = render(<Mascot mood={mood} />)
+      const style = getComputedStyle(container.querySelector('svg') as Element)
+      expect(style.animationDuration).toBe('4s')
+    },
+  )
+
   it('has no beak: it is a house, not a bird', () => {
     const { container } = render(<Mascot mood="happy" />)
     expect(container.querySelector('[data-part="beak"]')).toBeNull()
