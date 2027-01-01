@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import sharp from 'sharp'
 import { en } from '../../src/i18n/en'
 import {
   collectProblems,
@@ -216,6 +217,41 @@ test('every section fits the phone: no horizontal scroll and no layout shift', a
   // 0.1 is the limit Google calls "good" for Cumulative Layout Shift
   const shifts = await page.evaluate(() => (window as unknown as { shifts: number }).shifts)
   expect(shifts).toBeLessThan(0.1)
+})
+
+test('inside an older Android app the notice of a new version shows on top of the band', async ({
+  page,
+}) => {
+  await createFlat(page, uniqueName())
+  // GitHub answers with a newer release; only after signing in, as intercepting earlier upsets the
+  // emulator's Google popup
+  await page.route('https://api.github.com/repos/glinbor-studio/housely/releases/latest', (route) =>
+    route.fulfill({
+      json: {
+        tag_name: 'v9.0.0',
+        draft: false,
+        prerelease: false,
+        assets: [
+          {
+            name: 'housely-android-v9.0.0.apk',
+            browser_download_url: 'https://example.test/a.apk',
+          },
+        ],
+      },
+    }),
+  )
+  // The Android app opens the website with its version
+  await page.goto('/?apk=0.0.1')
+  const notice = page.getByText(/new version of the android app \(9\.0\.0\)/i)
+  await expect(notice).toBeVisible()
+  // Measured once the week and its band are there, not while the flat loads
+  await expect(page.getByRole('button', { name: /mark as done/i }).first()).toBeVisible()
+  await page.waitForTimeout(500)
+  // Visible to Playwright is not enough: the color of the band once painted over it. A covered notice
+  // is one flat color; a readable one has its text and its background
+  const box = (await notice.boundingBox())!
+  const stats = await sharp(await page.screenshot({ clip: box })).stats()
+  expect(Math.max(...stats.channels.map((channel) => channel.stdev))).toBeGreaterThan(10)
 })
 
 test('no screen has accessibility violations (axe, WCAG 2 A and AA)', async ({ page }) => {
