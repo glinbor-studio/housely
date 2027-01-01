@@ -1,22 +1,201 @@
-import { SvgIcon, useTheme, type SvgIconProps } from '@mui/material'
+import { SvgIcon, type SvgIconProps } from '@mui/material'
+import type { ReactNode } from 'react'
 
-// Three tiny icons drawn here instead of pulling in an icon package: the app needs only these.
-export const SparkleIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2z" />
-    <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+// The icons of the sections, the zones and the kinds of expense are drawn with a line, like the mascot's
+// outline: one stroke in the color of the text. Each says its name in data-icon, so a test can tell them
+// apart without comparing paths.
+const LineIcon = ({
+  name,
+  children,
+  ...props
+}: SvgIconProps & { name: string; children: ReactNode }) => (
+  <SvgIcon data-icon={name} {...props}>
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </g>
   </SvgIcon>
 )
 
+// A calendar with a tick: the week and what there is to do in it
+export const WeekIcon = (props: SvgIconProps) => (
+  <LineIcon name="week" {...props}>
+    <rect x="3" y="5" width="18" height="16" rx="2.5" />
+    <path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4" />
+  </LineIcon>
+)
+
+// A clock that turns back: what already happened
 export const HistoryIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M13 3a9 9 0 00-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 117 7 7 7 0 01-4.9-2l-1.4 1.4A9 9 0 1013 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2V8H12z" />
-  </SvgIcon>
+  <LineIcon name="history" {...props}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5M12 7v5l3 2" />
+  </LineIcon>
 )
 
+// Two people: the people of the flat
+export const PeopleIcon = (props: SvgIconProps) => (
+  <LineIcon name="people" {...props}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2 20a7 7 0 0 1 14 0" />
+    <circle cx="17" cy="9" r="2.5" />
+    <path d="M17 14a5 5 0 0 1 5 5" />
+  </LineIcon>
+)
+
+// A wallet: the money of the flat
+export const WalletIcon = (props: SvgIconProps) => (
+  <LineIcon name="wallet" {...props}>
+    <path d="M5 7V6a2 2 0 0 1 2-2h10v3" />
+    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+    <path d="M16 13.5h2" />
+  </LineIcon>
+)
+
+// Three sliders: the settings. Clearer than a cog at the size of the bar.
 export const SettingsIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+  <LineIcon name="sliders" {...props}>
+    <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+    <circle cx="15" cy="6" r="2" />
+    <circle cx="9" cy="12" r="2" />
+    <circle cx="17" cy="18" r="2" />
+  </LineIcon>
+)
+
+// Three lines with a dot each: a list
+export const ListIcon = (props: SvgIconProps) => (
+  <LineIcon name="list" {...props}>
+    <path d="M8 6h13M8 12h13M8 18h13" />
+    <circle cx="4" cy="6" r="1" />
+    <circle cx="4" cy="12" r="1" />
+    <circle cx="4" cy="18" r="1" />
+  </LineIcon>
+)
+
+// A bathtub: the bathroom
+export const BathIcon = (props: SvgIconProps) => (
+  <LineIcon name="bath" {...props}>
+    <path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" />
+    <path d="M6 12V5a2 2 0 0 1 4 0M7 20l-1 2M17 20l1 2" />
+  </LineIcon>
+)
+
+// A pot with its lid: the kitchen
+export const KitchenIcon = (props: SvgIconProps) => (
+  <LineIcon name="pot" {...props}>
+    <path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" />
+    <path d="M2 10h20M9 6h6M12 6V4" />
+  </LineIcon>
+)
+
+// A sofa: the living room
+export const SofaIcon = (props: SvgIconProps) => (
+  <LineIcon name="sofa" {...props}>
+    <path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3" />
+    <path d="M3 11a2 2 0 0 1 2 2v2h14v-2a2 2 0 1 1 4 0v4H1v-4a2 2 0 0 1 2-2z" />
+    <path d="M5 19v1M19 19v1" />
+  </LineIcon>
+)
+
+// A plant: the terrace or the balcony
+export const PlantIcon = (props: SvgIconProps) => (
+  <LineIcon name="plant" {...props}>
+    <path d="M12 21v-9M7 21h10" />
+    <path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z" />
+    <path d="M12 15c0-3-2.5-5-7-5 0 3 2.5 5 7 5z" />
+  </LineIcon>
+)
+
+// A door: the hall or the entrance
+export const DoorIcon = (props: SvgIconProps) => (
+  <LineIcon name="door" {...props}>
+    <path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18" />
+    <circle cx="14.5" cy="12" r="1" />
+  </LineIcon>
+)
+
+// A washing machine: the laundry
+export const WasherIcon = (props: SvgIconProps) => (
+  <LineIcon name="washer" {...props}>
+    <rect x="4" y="3" width="16" height="18" rx="2.5" />
+    <circle cx="12" cy="13" r="4.5" />
+    <path d="M7.5 6.5h2M14 6.5h.01" />
+  </LineIcon>
+)
+
+// A broom: any other zone to clean
+export const BroomIcon = (props: SvgIconProps) => (
+  <LineIcon name="broom" {...props}>
+    <path d="M15 3l-3.5 8" />
+    <path d="M7 11h9l2 10H5z" />
+    <path d="M9.5 15v6M13.5 15v6" />
+  </LineIcon>
+)
+
+// A shopping cart: the shopping
+export const CartIcon = (props: SvgIconProps) => (
+  <LineIcon name="cart" {...props}>
+    <circle cx="9" cy="20" r="1.5" />
+    <circle cx="17" cy="20" r="1.5" />
+    <path d="M2 3h3l2.5 12h11l2-8H6.2" />
+  </LineIcon>
+)
+
+// A bolt: light, water and gas
+export const BoltIcon = (props: SvgIconProps) => (
+  <LineIcon name="bolt" {...props}>
+    <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+  </LineIcon>
+)
+
+// The signal of a wifi: the internet
+export const WifiIcon = (props: SvgIconProps) => (
+  <LineIcon name="wifi" {...props}>
+    <path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0" />
+    <circle cx="12" cy="19.5" r="1" />
+  </LineIcon>
+)
+
+// A receipt: any other expense
+export const ReceiptIcon = (props: SvgIconProps) => (
+  <LineIcon name="receipt" {...props}>
+    <path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5-2 1.5-2.5-1.5L5 21z" />
+    <path d="M9 8h6M9 12h6M9 16h3" />
+  </LineIcon>
+)
+
+// Two arrows, one each way: money that went from one person to another
+export const TransferIcon = (props: SvgIconProps) => (
+  <LineIcon name="transfer" {...props}>
+    <path d="M4 8h14l-3-3M20 16H6l3 3" />
+  </LineIcon>
+)
+
+// The G of Google in its four colors, as Google asks for its sign-in buttons: the person has a Google
+// account. The colors are Google's own, the same in light and dark.
+export const GoogleIcon = (props: SvgIconProps) => (
+  <SvgIcon data-icon="google" viewBox="0 0 48 48" {...props}>
+    <path
+      fill="#EA4335"
+      d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.5 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"
+    />
+    <path
+      fill="#4285F4"
+      d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"
+    />
+    <path
+      fill="#34A853"
+      d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"
+    />
   </SvgIcon>
 )
 
@@ -29,21 +208,6 @@ export const WhatsAppIcon = (props: SvgIconProps) => (
       d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.06L2 22l5.09-1.35A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18a7.96 7.96 0 01-4.07-1.12l-.29-.17-3.02.8.82-2.96-.19-.3A7.96 7.96 0 014 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"
     />
     <path d="M17.5 14.4c-.3-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.95 1.16-.17.2-.35.22-.65.07-1.63-.81-2.7-1.45-3.77-3.28-.29-.5.29-.46.83-1.54.09-.2.05-.37-.03-.52l-.9-2.18c-.24-.58-.48-.5-.67-.51l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.09 3.19 5.07 4.48.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.74-.71 1.99-1.4.24-.69.24-1.28.17-1.4-.07-.12-.27-.2-.57-.34z" />
-  </SvgIcon>
-)
-
-// Two coins that overlap: an expense that is split between people
-export const SplitIcon = (props: SvgIconProps) => (
-  <SvgIcon data-testid="split-icon" {...props}>
-    <circle cx="9" cy="12" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
-    <circle cx="15" cy="12" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
-  </SvgIcon>
-)
-
-// An arrow leaving a square: the link opens somewhere else
-export const ExternalLinkIcon = (props: SvgIconProps) => (
-  <SvgIcon data-testid="external-link-icon" {...props}>
-    <path d="M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z" />
   </SvgIcon>
 )
 
@@ -72,36 +236,6 @@ export const CheckIcon = (props: SvgIconProps) => (
 export const EditIcon = (props: SvgIconProps) => (
   <SvgIcon {...props}>
     <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-  </SvgIcon>
-)
-
-// Two person silhouettes: the people/members tab
-export const PeopleIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-  </SvgIcon>
-)
-
-// A bathtub with a tap: the bathroom
-export const BathIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M7 3a3 3 0 013 3v3H8V6a1 1 0 00-2 0v3H4V6a3 3 0 013-3z" />
-    <path d="M2 11h20v2a6 6 0 01-4 5.66V21h-2v-2H8v2H6v-2.34A6 6 0 012 13v-2z" />
-  </SvgIcon>
-)
-
-// A cooking pot with its lid: the kitchen
-export const KitchenIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M9.5 4h5a1.5 1.5 0 011.5 1.5V7H8V5.5A1.5 1.5 0 019.5 4z" />
-    <path d="M3 9h18v2h-1v6a3 3 0 01-3 3H7a3 3 0 01-3-3v-6H3V9z" />
-  </SvgIcon>
-)
-
-// A sofa: the living room
-export const SofaIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v4h-2V5H7v4H5V5zM2 11a2 2 0 014 0v1h12v-1a2 2 0 114 0v8h-2v-2H4v2H2v-8z" />
   </SvgIcon>
 )
 
@@ -146,55 +280,6 @@ export const MoreIcon = (props: SvgIconProps) => (
     <path d="M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z" />
   </SvgIcon>
 )
-
-// The letter G of Google, in one ink: the person has a Google account linked
-export const GoogleIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z" />
-  </SvgIcon>
-)
-
-// G of Google (75 %) + warning triangle badge in the bottom-right corner: Google not linked
-export const GoogleWarningIcon = (props: SvgIconProps) => (
-  <SvgIcon {...props}>
-    <g transform="scale(0.75)">
-      <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z" />
-    </g>
-    {/* Warning triangle badge; always orange regardless of theme */}
-    <g transform="translate(12,12) scale(0.5)" fill="#ed6c02">
-      <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-    </g>
-  </SvgIcon>
-)
-
-// A receipt with an arrow up and an arrow down inside: the expenses and who is owed or owes. By default it
-// has one ink, like the other icons; with `colored` the arrows are green (up) and red (down).
-export const ReceiptArrowsIcon = ({
-  colored = false,
-  ...props
-}: SvgIconProps & { colored?: boolean }) => {
-  const theme = useTheme()
-  return (
-    <SvgIcon {...props}>
-      <path
-        fillRule="evenodd"
-        d="M4 2h16v20l-3-2-3 2-2-2-2 2-3-2-3 2V2zM8.5 5.5L5.3 9.2h2.4V14h1.6V9.2h2.4L8.5 5.5z M15.5 18.5l3.2-3.7h-2.4V10h-1.6v4.8h-2.4l3.2 3.7z"
-      />
-      {colored ? (
-        <>
-          <path
-            d="M8.5 5.5L5.3 9.2h2.4V14h1.6V9.2h2.4L8.5 5.5z"
-            fill={theme.palette.success.main}
-          />
-          <path
-            d="M15.5 18.5l3.2-3.7h-2.4V10h-1.6v4.8h-2.4l3.2 3.7z"
-            fill={theme.palette.error.main}
-          />
-        </>
-      ) : null}
-    </SvgIcon>
-  )
-}
 
 // A suitcase with a handle: away from home
 export const SuitcaseIcon = (props: SvgIconProps) => (

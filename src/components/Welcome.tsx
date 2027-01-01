@@ -4,7 +4,7 @@ import { m } from 'motion/react'
 import { FADE } from '../motion'
 import { useTranslation } from '../i18n/useTranslation'
 import type { MessageKey } from '../i18n/i18n'
-import { GoogleIcon, PeopleIcon, ReceiptArrowsIcon, SparkleIcon } from './icons'
+import { GoogleIcon, PeopleIcon, WalletIcon, WeekIcon } from './icons'
 import { Mascot } from './Mascot'
 
 interface WelcomeProps {
@@ -18,9 +18,9 @@ interface WelcomeProps {
 }
 
 // What the app does, in three short lines
-const POINTS: Array<{ icon: typeof SparkleIcon; text: MessageKey }> = [
-  { icon: SparkleIcon, text: 'welcome.point.rotation' },
-  { icon: ReceiptArrowsIcon, text: 'welcome.point.expenses' },
+const POINTS: Array<{ icon: typeof WeekIcon; text: MessageKey }> = [
+  { icon: WeekIcon, text: 'welcome.point.rotation' },
+  { icon: WalletIcon, text: 'welcome.point.expenses' },
   { icon: PeopleIcon, text: 'welcome.point.code' },
 ]
 
