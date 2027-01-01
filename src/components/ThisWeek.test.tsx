@@ -62,6 +62,8 @@ describe('ThisWeek', () => {
     const { container } = renderWeek({ mascotBubble: 'Settle your debts!' })
     expect(screen.queryByTestId('mascot-bubble')).toBeNull()
     expect(screen.getByText('Settle your debts!')).toBeTruthy()
+    // The line alone, without the arrow that says it can be pressed (the e2e tests read it)
+    expect(screen.getByTestId('mascot-line').textContent).toBe('Settle your debts!')
     const mascot = container.querySelector('svg[viewBox="0 0 200 200"]') as SVGElement
     expect(Number(mascot.getAttribute('width'))).toBeLessThanOrEqual(56)
     const ring = screen.getByRole('progressbar')

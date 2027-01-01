@@ -78,12 +78,21 @@ const MascotLine = ({ text, onPress }: { text: string; onPress?: () => void }) =
         color: 'secondary.main',
       }}
     >
-      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-        {text} ›
+      <Typography variant="body2" data-testid="mascot-line" sx={{ fontWeight: 600 }}>
+        {text}
+      </Typography>
+      {/* The arrow says it can be pressed; it is not part of what the mascot says */}
+      <Typography
+        variant="body2"
+        component="span"
+        aria-hidden="true"
+        sx={{ fontWeight: 600, pl: 0.5 }}
+      >
+        ›
       </Typography>
     </ButtonBase>
   ) : (
-    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+    <Typography variant="body2" data-testid="mascot-line" sx={{ fontWeight: 600 }}>
       {text}
     </Typography>
   )
