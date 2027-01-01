@@ -15,7 +15,11 @@ import { AuthGate } from './screens/AuthGate'
 import { readInstallContext } from './screens/installContext'
 import { FlatScreen } from './screens/FlatScreen'
 import { OnboardingScreen } from './screens/OnboardingScreen'
-import { dismissInstallHint, isInstallHintDismissed } from './storage/preferences'
+import {
+  dismissInstallHint,
+  isInstallHintDismissed,
+  isSaveAccessDismissed,
+} from './storage/preferences'
 import {
   activateFlat,
   activeFlat,
@@ -120,7 +124,13 @@ const Home = ({ uid }: { uid: string }) => {
   const [hintDismissed, setHintDismissed] = useState(() =>
     isInstallHintDismissed(getBrowserStorage()),
   )
-  const showHint = shouldSuggestInstall(readInstallContext(hintDismissed))
+  // An open home without Google shows the banner to save the access (see FlatScreen): it goes first
+  const savingAccessSuggested =
+    active !== null &&
+    changing === null &&
+    !isGoogleUser(user) &&
+    !isSaveAccessDismissed(getBrowserStorage())
+  const showHint = shouldSuggestInstall(readInstallContext(hintDismissed, savingAccessSuggested))
 
   const content =
     active && changing === null ? (

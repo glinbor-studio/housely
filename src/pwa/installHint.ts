@@ -5,6 +5,9 @@ export interface InstallContext {
   // True when the app already runs from the home screen
   standalone: boolean
   dismissed: boolean
+  // The app already suggests saving the access with Google, which also keeps the home: one suggestion at a
+  // time, so banners do not pile up above the home
+  otherSuggestion: boolean
 }
 
 // iPads report themselves as a Mac: the touch screen tells them apart from a real desktop.
@@ -14,4 +17,4 @@ const isIos = ({ userAgent, platform, maxTouchPoints }: InstallContext): boolean
 // Safari deletes the data of websites not used for 7 days unless they are installed, which would
 // lose the identity of the device. Android installs from the browser prompt, so only iOS needs a hint.
 export const shouldSuggestInstall = (context: InstallContext): boolean =>
-  isIos(context) && !context.standalone && !context.dismissed
+  isIos(context) && !context.standalone && !context.dismissed && !context.otherSuggestion
