@@ -331,6 +331,8 @@ export const en = {
   'share.manual': 'Could not share from here: send it by hand. {message}',
   'invite.label': 'Invite code',
   'invite.share': 'Share code',
+  'invite.copy': 'Copy code',
+  'invite.copied': 'Copied',
   'invite.message': 'Join our home on Housely with the code {code}: {url}',
 
   // This week

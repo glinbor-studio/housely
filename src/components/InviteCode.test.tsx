@@ -21,6 +21,22 @@ describe('InviteCode', () => {
     expect(screen.getByText('LDKSG9').tagName).toBe('STRONG')
   })
 
+  it('shows the code large in a card of its own, not as loose spaced letters in a sentence', () => {
+    render(<InviteCode code="LDKSG9" appUrl="https://housely-prod.web.app" />)
+    const code = screen.getByText('LDKSG9')
+    expect(code.closest('.MuiCard-root')).toBeTruthy()
+    expect(code.className).toContain('MuiTypography-h4')
+  })
+
+  it('copies the code alone, and says it was copied', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    setNavigator({ clipboard: { writeText } })
+    render(<InviteCode code="LDKSG9" appUrl="https://housely-prod.web.app" />)
+    await userEvent.click(screen.getByRole('button', { name: /copy code/i }))
+    expect(writeText).toHaveBeenCalledWith('LDKSG9')
+    expect(await screen.findByRole('button', { name: /copied/i })).toBeTruthy()
+  })
+
   it('opens the share sheet of the phone with a ready to send message', async () => {
     const share = vi.fn().mockResolvedValue(undefined)
     setNavigator({ share })

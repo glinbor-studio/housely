@@ -337,6 +337,8 @@ export const es: Record<keyof typeof en, string> = {
   'share.manual': 'No se puede compartir desde aquí: envíalo a mano. {message}',
   'invite.label': 'Código de invitación',
   'invite.share': 'Compartir código',
+  'invite.copy': 'Copiar código',
+  'invite.copied': 'Copiado',
   'invite.message': 'Únete a nuestro hogar en Housely con el código {code}: {url}',
 
   // This week
