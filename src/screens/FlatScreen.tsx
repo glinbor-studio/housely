@@ -1,22 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { MIN_TOUCH_TARGET } from '../theme'
 import { m } from 'motion/react'
 import { signOut } from 'firebase/auth'
-import {
-  Alert,
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  LinearProgress,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Skeleton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
+import { Alert, Button, LinearProgress, Skeleton, Stack, Typography } from '@mui/material'
 import { BottomTabs, type Tab } from '../components/BottomTabs'
 import { OfflineNotice } from '../components/OfflineNotice'
 import { HistoryView } from '../components/HistoryView'
@@ -30,14 +15,14 @@ import { MembersList } from '../components/MembersList'
 import { SaveAccessBanner } from '../components/SaveAccessBanner'
 import { ThisWeek } from '../components/ThisWeek'
 import { ExpensesView } from '../components/ExpensesView'
-import { CheckIcon, ChevronDownIcon, EditIcon } from '../components/icons'
+import { FlatHeader } from '../components/FlatHeader'
+import { EditIcon } from '../components/icons'
 import type { ExpenseDraft } from '../components/ExpenseForm'
 import { createNavigationStore } from '../hooks/navigationStore'
 import { useOnline } from '../hooks/useOnline'
 import { TricountLink } from '../components/TricountLink'
 import { findCompletion, toIsoDate, type Completion } from '../domain/completions'
 import { addMonths, formatDay, isWithinDays } from '../domain/dates'
-import { validateFlatName } from '../domain/flat'
 import {
   buildHistory,
   HISTORY_WINDOW,
@@ -590,7 +575,6 @@ const FlatContent = ({
   const place = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot)
   const { tab, editing } = place
   const today = toIsoDate(now)
-  const [renamingHeader, setRenamingHeader] = useState(false)
   // The editor of people and zones replaces the button that opens it: when it closes, the cursor goes back to
   // that button, so a keyboard or a screen reader does not lose its place
   const editorOpenedFromButton = useRef(false)
@@ -600,12 +584,6 @@ const FlatContent = ({
       element.focus()
     }
   }
-  // Where the menu to switch home opens from (null = closed)
-  const [switcher, setSwitcher] = useState<HTMLElement | null>(null)
-  const [draftName, setDraftName] = useState(flat.name)
-  useEffect(() => {
-    setRenamingHeader(false)
-  }, [tab])
   // Auto-close: the first member to open the app on or after the close date triggers the write.
   // The transaction inside onClosePeriod ensures only one write happens even if two members open at once.
   useEffect(() => {
@@ -655,7 +633,6 @@ const FlatContent = ({
     }
   }
   const [problems, setProblems] = useState<string[]>([])
-  const [renameProblems, setRenameProblems] = useState<string[]>([])
   const names = new Map(members.map((member) => [member.id, member.name]))
   const weekIndex = getWeekIndex(new Date(`${flat.startDate}T00:00:00`), now)
   // A flat that never edited its rotation has a single implicit layout: its people and zones
@@ -834,12 +811,6 @@ const FlatContent = ({
     if (await onSaveRotation(result.plan)) navigation.close({ ...place, editing: false })
   }
 
-  const submitRename = async (name: string): Promise<boolean> => {
-    const found = validateFlatName(name)
-    setRenameProblems(found)
-    return found.length === 0 ? onRenameFlat(name, flat.inviteCode) : false
-  }
-
   // Marking the last pending zone is what makes the week clean
   const finishesWeek = (zone: string): boolean => {
     const pending = assignments.filter((entry) => !findCompletion(done, weekIndex, entry.zone))
@@ -892,121 +863,28 @@ const FlatContent = ({
   return (
     <>
       <Stack spacing={2} sx={{ pb: 12 }}>
-        <Box>
-          {isOwner && renamingHeader ? (
-            <Stack spacing={1}>
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                <TextField
-                  size="small"
-                  label={t('create.flatName')}
-                  value={draftName}
-                  onChange={(e) => setDraftName(e.target.value)}
-                  autoFocus
-                  sx={{ flexGrow: 1 }}
-                />
-                <Button onClick={() => setRenamingHeader(false)}>{t('common.cancel')}</Button>
-                <Button
-                  variant="contained"
-                  disabled={renameBusy}
-                  onClick={async () => {
-                    if (await submitRename(draftName)) setRenamingHeader(false)
-                  }}
-                >
-                  {renameBusy ? t('common.saving') : t('common.save')}
-                </Button>
-              </Stack>
-              {renameProblems.length > 0 ? (
-                <Alert severity="error">
-                  {renameProblems.map((code) => (
-                    <div key={code}>{code}</div>
-                  ))}
-                </Alert>
-              ) : null}
-              {renameError ? <Alert severity="error">{renameError}</Alert> : null}
-            </Stack>
-          ) : (
-            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-              {/* A long name wraps instead of pushing the buttons beside it out of the screen */}
-              <Typography
-                variant="h5"
-                component="h1"
-                sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
-              >
-                {flat.name}
-              </Typography>
-              {/* The name opens the menu to switch home, create another or join one */}
-              <IconButton
-                size="small"
-                aria-label={t('flats.myHomes')}
-                aria-haspopup="menu"
-                aria-expanded={switcher !== null}
-                sx={{ width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET }}
-                onClick={(event) => {
-                  setSwitcher(event.currentTarget)
-                  onOpenSwitcher()
-                }}
-              >
-                <ChevronDownIcon />
-              </IconButton>
-              <Menu open={switcher !== null} anchorEl={switcher} onClose={() => setSwitcher(null)}>
-                {savedFlats.map((saved) => (
-                  <MenuItem
-                    key={saved.flatId}
-                    selected={saved.flatId === flat.id}
-                    aria-current={saved.flatId === flat.id ? 'true' : undefined}
-                    onClick={() => {
-                      setSwitcher(null)
-                      if (saved.flatId !== flat.id) onSwitchFlat(saved.flatId)
-                    }}
-                  >
-                    <ListItemText>{saved.name || t('flats.unnamed')}</ListItemText>
-                    {saved.flatId === flat.id ? (
-                      <CheckIcon fontSize="small" sx={{ ml: 2 }} />
-                    ) : null}
-                  </MenuItem>
-                ))}
-                <Divider />
-                <MenuItem
-                  onClick={() => {
-                    setSwitcher(null)
-                    onChangeFlat('create')
-                  }}
-                >
-                  {t('welcome.create')}
-                </MenuItem>
-                <MenuItem
-                  onClick={() => {
-                    setSwitcher(null)
-                    onChangeFlat('join')
-                  }}
-                >
-                  {t('welcome.join')}
-                </MenuItem>
-              </Menu>
-              {isOwner ? (
-                <IconButton
-                  size="small"
-                  aria-label={t('flatSettings.rename')}
-                  sx={{ width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET }}
-                  onClick={() => {
-                    setDraftName(flat.name)
-                    setRenamingHeader(true)
-                  }}
-                >
-                  <EditIcon sx={{ fontSize: 18 }} />
-                </IconButton>
-              ) : null}
-            </Stack>
-          )}
-          {tab === 'week' ? (
-            <Typography color="text.secondary">
-              {t('week.title', {
-                start: formatDay(weekStartDate(flat.startDate, weekIndex), locale),
-                end: formatDay(weekEndDate(flat.startDate, weekIndex), locale),
-              })}
-            </Typography>
-          ) : null}
-        </Box>
+        <FlatHeader
+          // A new tab closes the renaming that was left open
+          key={tab}
+          flatId={flat.id}
+          name={flat.name}
+          subtitle={
+            tab === 'week'
+              ? t('week.title', {
+                  start: formatDay(weekStartDate(flat.startDate, weekIndex), locale),
+                  end: formatDay(weekEndDate(flat.startDate, weekIndex), locale),
+                })
+              : null
+          }
+          isOwner={isOwner}
+          savedFlats={savedFlats}
+          renameBusy={renameBusy}
+          renameError={renameError}
+          onRename={(name) => onRenameFlat(name, flat.inviteCode)}
+          onSwitchFlat={onSwitchFlat}
+          onChangeFlat={onChangeFlat}
+          onOpenSwitcher={onOpenSwitcher}
+        />
         <OfflineNotice offline={!online} />
         {/* key={tab} unmounts and remounts the m.div, triggering the animation on every tab switch */}
         <m.div
