@@ -113,6 +113,15 @@ const settlementLabel = (
 
 const WEEKS_SHOWN = 8
 
+// A status can be long ("Made up with Bathroom (30 Dec)"): it wraps inside its chip, not off the screen
+const statusChipSx = {
+  height: 'auto',
+  maxWidth: '50%',
+  flexShrink: 0,
+  py: 0.25,
+  '& .MuiChip-label': { whiteSpace: 'normal', textAlign: 'center' },
+} as const
+
 // Only a summary: what was done, what is pending and what was missed or settled, week by week
 const HistoryList = ({
   weeks,
@@ -129,57 +138,55 @@ const HistoryList = ({
 
   // HistoryView already shows the empty state when there are no weeks
   return (
-    <Stack spacing={3}>
-      <Stack spacing={1}>
-        <Typography variant="h6" component="h2">
-          {t('history.byPerson')}
-        </Typography>
-        <Stack component="ul" spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
+    <Stack spacing={1.5}>
+      <Stack spacing={1.5}>
+        <SectionLabel>{t('history.byPerson')}</SectionLabel>
+        <Box component="ul" sx={{ ...blockSx, listStyle: 'none', m: 0 }}>
           {people.map((person) => (
-            <Card
+            <Box
               key={person.memberId}
               component="li"
-              variant="outlined"
               aria-label={names[person.memberId] ?? '?'}
+              sx={{ py: 1.5 }}
             >
-              <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                  <Box
-                    aria-hidden="true"
-                    data-testid="color-dot"
-                    sx={{
-                      width: SIZE.dot,
-                      height: SIZE.dot,
-                      borderRadius: '50%',
-                      flexShrink: 0,
-                      bgcolor: colors[person.memberId] ?? 'action.disabled',
-                    }}
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}
+              >
+                <Box
+                  aria-hidden="true"
+                  data-testid="color-dot"
+                  sx={{
+                    width: SIZE.dot,
+                    height: SIZE.dot,
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                    bgcolor: colors[person.memberId] ?? 'action.disabled',
+                  }}
+                />
+                <Typography sx={{ flexGrow: 1, fontWeight: 700 }}>
+                  {names[person.memberId] ?? '?'}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t('history.progress', { done: person.done, assigned: person.assigned })}
+                </Typography>
+                {person.missed > 0 ? (
+                  <Chip
+                    size="small"
+                    color="warning"
+                    label={t('history.missedCount', { n: person.missed })}
                   />
-                  <Typography sx={{ flexGrow: 1, fontWeight: 700 }}>
-                    {names[person.memberId] ?? '?'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('history.progress', { done: person.done, assigned: person.assigned })}
-                  </Typography>
-                  {person.missed > 0 ? (
-                    <Chip
-                      size="small"
-                      color="warning"
-                      label={t('history.missedCount', { n: person.missed })}
-                    />
-                  ) : null}
-                </Stack>
-              </CardContent>
-            </Card>
+                ) : null}
+              </Stack>
+            </Box>
           ))}
-        </Stack>
+        </Box>
       </Stack>
 
-      <Stack spacing={1}>
-        <Typography variant="h6" component="h2">
-          {t('history.byZone')}
-        </Typography>
-        <Stack spacing={1.5}>
+      <Stack spacing={1.5}>
+        <SectionLabel>{t('history.byZone')}</SectionLabel>
+        <Stack spacing={1.5} sx={{ ...blockSx, py: 2, '& > * + *': {} }}>
           {zones.map((zone) => (
             <Stack key={zone.zone} spacing={0.5}>
               <Stack
@@ -204,19 +211,18 @@ const HistoryList = ({
         </Stack>
       </Stack>
 
-      <Stack spacing={1}>
-        <Typography variant="h6" component="h2">
-          {t('history.weeks')}
-        </Typography>
+      <Stack spacing={1.5}>
+        <SectionLabel>{t('history.weeks')}</SectionLabel>
         {weeks.slice(0, shown).map((week, index) => {
           const card = (
             <Card
-              variant="outlined"
-              sx={
+              elevation={0}
+              sx={[
+                { borderRadius: `${RADIUS.large}px`, boxShadow: SURFACE_SHADOW },
                 week.weekIndex === currentWeek
-                  ? { borderColor: 'primary.main', borderWidth: 2 }
-                  : undefined
-              }
+                  ? { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 }
+                  : {},
+              ]}
             >
               <CardContent>
                 <Stack spacing={1}>
@@ -246,7 +252,7 @@ const HistoryList = ({
                           sx={{ alignItems: 'center', justifyContent: 'space-between' }}
                         >
                           <ZoneIcon zone={entry.zone} color="action" />
-                          <Box sx={{ flexGrow: 1 }}>
+                          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                             <Typography>{entry.zone}</Typography>
                             <Typography variant="body2" color="text.secondary">
                               {names[entry.memberId] ?? '?'}
@@ -264,6 +270,7 @@ const HistoryList = ({
                           {entry.doneAt !== null ? (
                             <Chip
                               size="small"
+                              sx={statusChipSx}
                               color="success"
                               variant="outlined"
                               label={t('week.done', { date: day(entry.doneAt) })}
@@ -271,6 +278,7 @@ const HistoryList = ({
                           ) : settlement ? (
                             <Chip
                               size="small"
+                              sx={statusChipSx}
                               color={settlement.kind === 'away' ? 'default' : 'success'}
                               variant="outlined"
                               label={settlementLabel(t, names, settlement, day, weekStart)}
@@ -278,13 +286,19 @@ const HistoryList = ({
                           ) : entry.beforeJoining ? (
                             <Chip
                               size="small"
+                              sx={statusChipSx}
                               variant="outlined"
                               label={t('history.beforeJoining')}
                             />
                           ) : missed ? (
-                            <Chip size="small" color="warning" label={t('history.missed')} />
+                            <Chip
+                              size="small"
+                              sx={statusChipSx}
+                              color="warning"
+                              label={t('history.missed')}
+                            />
                           ) : (
-                            <Chip size="small" label={t('week.pending')} />
+                            <Chip size="small" sx={statusChipSx} label={t('week.pending')} />
                           )}
                         </Stack>
                       </Stack>
@@ -591,30 +605,30 @@ const SettleSection = ({
                         >
                           {settlementLabel(t, names, settlement, day, weekStart)}
                         </Typography>
+                        {settlement.note ? <Typography>{settlement.note}</Typography> : null}
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                          {
+                            // Who owed the zone settled it: it is only said when somebody else recorded it
+                            settlement.memberId !== entry.memberId ? (
+                              <Typography variant="body2" color="text.secondary">
+                                {t('settle.by', { name: names[settlement.memberId] ?? '?' })}
+                              </Typography>
+                            ) : null
+                          }
+                          {canUndo ? (
+                            <Button
+                              size="small"
+                              aria-label={t('settle.undoAria', {
+                                zone: entry.zone,
+                                date: day(week.startsOn),
+                              })}
+                              onClick={() => settle.onUndo(week.weekIndex, entry.zone)}
+                            >
+                              {t('settle.undo')}
+                            </Button>
+                          ) : null}
+                        </Stack>
                       </Box>
-                    </Stack>
-                    {settlement.note ? <Typography>{settlement.note}</Typography> : null}
-                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                      {
-                        // Who owed the zone settled it: it is only said when somebody else recorded it
-                        settlement.memberId !== entry.memberId ? (
-                          <Typography variant="body2" color="text.secondary">
-                            {t('settle.by', { name: names[settlement.memberId] ?? '?' })}
-                          </Typography>
-                        ) : null
-                      }
-                      {canUndo ? (
-                        <Button
-                          size="small"
-                          aria-label={t('settle.undoAria', {
-                            zone: entry.zone,
-                            date: day(week.startsOn),
-                          })}
-                          onClick={() => settle.onUndo(week.weekIndex, entry.zone)}
-                        >
-                          {t('settle.undo')}
-                        </Button>
-                      ) : null}
                     </Stack>
                   </Stack>
                 </Appear>

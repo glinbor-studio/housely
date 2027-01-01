@@ -118,6 +118,24 @@ describe('HistoryView', () => {
     expect(calendar.getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('lays out the list like the rest of the app: small block names and rows on one surface', () => {
+    setup(2, [{ weekIndex: 0, zone: 'Kitchen', memberId: 'm1', doneAt: '2026-10-14' }])
+    for (const name of ['By person', 'By zone', 'Week by week']) {
+      const heading = screen.getByRole('heading', { level: 2, name })
+      expect(heading.className).toContain('MuiTypography-overline')
+    }
+    // The people share one surface, one row each, instead of a card each
+    const rows = ['Ana', 'Ben', 'Carla'].map((name) => screen.getByRole('listitem', { name }))
+    expect(new Set(rows.map((row) => row.parentElement)).size).toBe(1)
+    expect(rows[0].className).not.toContain('MuiCard')
+  })
+
+  it('lets a long status of a cleaning wrap instead of leaving the screen', () => {
+    setup(2, [{ weekIndex: 0, zone: 'Kitchen', memberId: 'm1', doneAt: '2026-10-14' }])
+    const status = screen.getByText(/^done /i)
+    expect(getComputedStyle(status).whiteSpace).toBe('normal')
+  })
+
   it('says what the calendar is for in the name of its block', () => {
     setup(2, [], 'calendar')
     expect(screen.getByRole('heading', { level: 2, name: 'Who cleaned each day' })).toBeTruthy()

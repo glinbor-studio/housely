@@ -167,6 +167,24 @@ describe('HistoryView settling', () => {
     expect(screen.queryByText('Missed')).toBeNull()
   })
 
+  it('lines up the note and who settled it with the text of the zone, not with its icon', () => {
+    setup({
+      settlements: [
+        {
+          weekIndex: 0,
+          zone: 'Kitchen',
+          kind: 'covered',
+          memberId: 'm1',
+          coveredBy: 'm1',
+          note: 'I had time',
+        },
+      ],
+    })
+    const how = screen.getByText('Covered by Ben')
+    expect(screen.getByText('I had time').parentElement).toBe(how.parentElement)
+    expect(how.parentElement?.contains(screen.getByText('Settled by Ben'))).toBe(true)
+  })
+
   it('marks the zones of the person as "Yours" and leaves the ones of others unmarked', () => {
     setup()
     // The kitchen of the first week is Ana's (the person), the bathroom is Ben's
