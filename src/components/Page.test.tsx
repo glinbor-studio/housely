@@ -44,6 +44,13 @@ describe('Page', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('fits the bubble to its words and keeps it beside the mascot, with no blank tail on a wide screen', () => {
+    render(<MascotSays mood="happy" text="All clean this week." />)
+    const bubble = screen.getByTestId('mascot-line').parentElement as HTMLElement
+    expect(getComputedStyle(bubble).flexGrow).toBe('0')
+    expect(getComputedStyle(bubble.parentElement as HTMLElement).justifyContent).toBe('flex-end')
+  })
+
   it('makes the bubble a button when the line leads somewhere, named by what it says', async () => {
     const onPress = vi.fn()
     render(<MascotSays mood="angry" text="2 cleanings to settle." onPress={onPress} />)

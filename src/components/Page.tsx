@@ -125,8 +125,10 @@ export const GroupItem = ({ children, sx }: { children: ReactNode; sx?: SxProps<
 )
 
 // The bubble of the mascot: the surface of the band, with its tail towards the mascot on the right
+// As wide as its words: stretched across a wide band it left a blank tail after the text
 const bubbleSx = {
-  flexGrow: 1,
+  flexGrow: 0,
+  flexShrink: 1,
   minWidth: 0,
   minHeight: MIN_TOUCH_TARGET,
   display: 'block',
@@ -158,7 +160,11 @@ export const MascotSays = ({
     </Typography>
   )
   return (
-    <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-end', mb: -OVERLAP - 2 }}>
+    <Stack
+      direction="row"
+      spacing={1.25}
+      sx={{ alignItems: 'flex-end', justifyContent: 'flex-end', mb: -OVERLAP - 2 }}
+    >
       {text === undefined || text === '' ? (
         <Box sx={{ flexGrow: 1 }} />
       ) : onPress ? (
