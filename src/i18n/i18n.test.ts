@@ -32,6 +32,15 @@ describe('dictionaries', () => {
     expect(Object.keys(es).sort()).toEqual(Object.keys(en).sort())
   })
 
+  it('says the debts of the mascot are from earlier weeks, so they are not read as the running one', () => {
+    // The ring of the week shows this week; the mascot speaks of the weeks that ended undone
+    const lines = (dictionary: Record<string, string>) =>
+      Object.entries(dictionary).filter(([key]) => key.startsWith('mascot.say.angryDebts'))
+    for (const [key, text] of lines(en)) expect(text, key).toMatch(/past|earlier|other week/i)
+    for (const [key, text] of lines(es))
+      expect(text, key).toMatch(/pasad|otras semanas|semanas? anterior/i)
+  })
+
   it('has no empty text in any language', () => {
     for (const text of [...Object.values(en), ...Object.values(es)]) {
       expect(text.trim()).not.toBe('')

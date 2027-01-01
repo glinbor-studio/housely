@@ -78,12 +78,12 @@ describe('ThisWeek', () => {
     expect(screen.queryByText('Settle your debts!')).toBeNull()
   })
 
-  it('tells the zone the person has next week, and lists every zone when they have more than one', () => {
+  it('says the zones of next week are for next week: "your next zone" read as the one to do now', () => {
     const { unmount } = renderWeek({ nextZones: ['Kitchen'] })
-    expect(screen.getByText('Your next zone')).toBeTruthy()
+    expect(screen.getByText('Next week')).toBeTruthy()
     unmount()
     renderWeek({ nextZones: ['Kitchen', 'Terrace'] })
-    expect(screen.getByText('Your next zones')).toBeTruthy()
+    expect(screen.getByText('Next week')).toBeTruthy()
     expect(screen.getAllByText('Kitchen').length).toBeGreaterThan(0)
     expect(screen.getByText('Terrace')).toBeTruthy()
   })
@@ -92,7 +92,7 @@ describe('ThisWeek', () => {
     renderWeek({ nextZones: ['Kitchen', 'Terrace', 'Hall'] })
     expect(screen.queryByText('Hall')).toBeNull()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show all your next zones' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show all your zones of next week' }))
 
     expect(await screen.findByText('Hall')).toBeTruthy()
     expect(screen.getByText('+1')).toBeTruthy()
@@ -104,7 +104,7 @@ describe('ThisWeek', () => {
     const zones = ['Kitchen', 'Terrace', 'Hall']
     const { rerender } = renderWeek({ nextZones: zones, layer: null, onOpenLayer, onCloseLayer })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show all your next zones' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Show all your zones of next week' }))
     expect(onOpenLayer).toHaveBeenCalledWith('next-zones')
 
     rerender(
