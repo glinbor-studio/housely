@@ -320,6 +320,10 @@ export const en = {
   'install.text':
     'Install Housely: tap Share, then Add to Home Screen. Otherwise Safari may delete your data after a week without opening it and you could lose your access to the home.',
   'install.gotIt': 'Got it',
+  'apkUpdate.text':
+    'A new version of the Android app ({version}) is out. Download it and open it to update.',
+  'apkUpdate.download': 'Download',
+  'apkUpdate.notNow': 'Not now',
 
   // Invite code
   'share.options': 'Share with',

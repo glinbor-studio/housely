@@ -11,6 +11,17 @@ it because **Google does not allow signing in with Google inside an embedded Web
 Chrome itself, so signing in, the service worker (offline) and updates work exactly as on the website.
 It also means the app never needs an update when the website changes: it always opens the latest one.
 
+## Telling people that a newer APK is out
+
+The website updates by itself, but the shell (icon, name, Android settings) only changes when a person
+installs a newer APK. So the APK opens the website with its version (`/?apk=0.5.0`, from `versionName`),
+and the website (`src/pwa/apkUpdate.ts`) remembers it and asks the public GitHub API for the latest
+stable release, at most once a day and never outside the APK. When that release is newer and has an APK,
+a banner offers to download it; "Not now" hides it until a newer version comes out. An APK from before
+this check opens the website without a version: Chrome reports `android-app://io.github.glinbor10.housely`
+as the referrer, and it counts as 0.0.0. No data of the person is sent to GitHub, and the
+Content-Security-Policy allows only `https://api.github.com` for it.
+
 ## What is an APK, and what is signing
 
 An APK is the file that Android installs. Android refuses to install an app that is not **signed**: the

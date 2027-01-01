@@ -19,6 +19,10 @@ describe('Android shell', () => {
     expect(manifest).toContain('android:value="@string/default_url"')
   })
 
+  it('opens the website with the version of the APK, so the website can offer a newer one', () => {
+    expect(buildGradle).toContain('"https://${twaHost}/?apk=${versionNameValue}"')
+  })
+
   it('keeps the quotes of asset_statements escaped, so the compiled statement stays valid JSON', () => {
     // In build.gradle the statement is a Groovy string that becomes a string resource: only \\"
     // survives both, a plain " is eaten by the resource compiler and Chrome cannot parse the result
