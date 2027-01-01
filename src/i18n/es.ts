@@ -230,7 +230,7 @@ export const es: Record<keyof typeof en, string> = {
   'welcome.tagline': 'Las tareas del hogar, bien repartidas.',
   'welcome.point.rotation': 'Cada semana, una zona para cada persona',
   'welcome.point.expenses': 'Gastos compartidos y cuentas claras',
-  'welcome.point.code': 'Sin cuentas: se une con un código',
+  'welcome.point.code': 'Tus compañeros entran con un código, sin cuenta',
   'welcome.create': 'Crear un hogar',
   'welcome.join': 'Unirme a un hogar',
   'welcome.signIn': 'Iniciar sesión con Google',

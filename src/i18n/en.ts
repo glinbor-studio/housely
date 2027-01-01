@@ -229,7 +229,7 @@ export const en = {
   'welcome.tagline': 'The chores of your home, fairly shared.',
   'welcome.point.rotation': 'Every week, a zone for every person',
   'welcome.point.expenses': 'Shared expenses, clear accounts',
-  'welcome.point.code': 'No accounts needed: join with a code',
+  'welcome.point.code': 'Flatmates join with a code, no account',
   'welcome.create': 'Create a home',
   'welcome.join': 'Join a home',
   'welcome.signIn': 'Sign in with Google',
