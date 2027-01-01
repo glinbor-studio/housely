@@ -326,6 +326,10 @@ export const es: Record<keyof typeof en, string> = {
   'install.text':
     'Instala Housely: toca Compartir y luego Añadir a pantalla de inicio. Si no, Safari puede borrar tus datos tras una semana sin abrirlo y podrías perder el acceso al hogar.',
   'install.gotIt': 'Entendido',
+  'apkUpdate.text':
+    'Hay una versión nueva de la app de Android ({version}). Descárgala y ábrela para actualizar.',
+  'apkUpdate.download': 'Descargar',
+  'apkUpdate.notNow': 'Ahora no',
 
   // Invite code
   'share.options': 'Compartir con',

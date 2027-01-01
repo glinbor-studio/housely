@@ -29,7 +29,8 @@ android {
         // The manifest and the resources read these values, so no file has to be edited per environment
         manifestPlaceholders = [hostName: twaHost]
         resValue 'string', 'app_name', appLabel
-        resValue 'string', 'default_url', "https://${twaHost}/"
+        // The website reads the version of the APK from the address, to offer a newer one (pwa/apkUpdate)
+        resValue 'string', 'default_url', "https://${twaHost}/?apk=${versionNameValue}"
         // Tells Android that this app and the website belong together (the website says it back in
         // /.well-known/assetlinks.json: that is what hides the address bar). The quotes must stay
         // escaped, or the resource compiler eats them and the statement is no longer valid JSON

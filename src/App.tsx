@@ -1,5 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { Alert, Box, Container, Stack } from '@mui/material'
+import { ApkUpdateNotice } from './screens/ApkUpdateNotice'
 import { InstallHint } from './components/InstallHint'
 import { LanguageSwitch } from './components/LanguageSwitch'
 import { getFirebase } from './firebase/app'
@@ -175,6 +176,7 @@ const Home = ({ uid }: { uid: string }) => {
           <LanguageSwitch />
         </Box>
       )}
+      <ApkUpdateNotice otherSuggestion={savingAccessSuggested} />
       {showHint ? (
         <InstallHint
           onDismiss={() => {

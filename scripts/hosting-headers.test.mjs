@@ -87,6 +87,12 @@ describe('hosting security headers', () => {
     expect(connect).not.toContain('https:')
   })
 
+  it('lets the Android app ask GitHub for the latest release, and only the API host', () => {
+    const connect = directives['connect-src'] ?? []
+    expect(connect).toContain('https://api.github.com')
+    expect(connect).not.toContain('https://github.com')
+  })
+
   it('never caches the service worker and its loader, so installed apps update', () => {
     expect(headersFor('/sw.js')['Cache-Control']).toMatch(/no-cache/)
     expect(headersFor('/registerSW.js')['Cache-Control']).toMatch(/no-cache/)
