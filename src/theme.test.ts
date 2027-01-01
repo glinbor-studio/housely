@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio } from './domain/color'
 import { MIN_TOUCH_TARGET, RADIUS, TAB_BAR_HEIGHT, theme, themeOptions } from './theme'
@@ -150,6 +151,27 @@ describe('theme', () => {
     expect(contrastRatio(muted, colorOf(mode, 'background.paper'))).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each(['light', 'dark'] as const)(
+    'paints the band at the top of each section a soft blue in %s mode, with text that reads on it',
+    (mode) => {
+      const band = colorOf(mode, 'band.main')
+      // The blue of the mascot, calm: it marks where each section starts without shouting
+      expect(hueOf(band)).toBeGreaterThan(205)
+      expect(hueOf(band)).toBeLessThan(230)
+      expect(contrastRatio(colorOf(mode, 'band.contrastText'), band)).toBeGreaterThanOrEqual(12)
+      expect(contrastRatio(colorOf(mode, 'band.secondary'), band)).toBeGreaterThanOrEqual(4.5)
+      // Links and buttons of the band keep the blue of the app
+      expect(contrastRatio(colorOf(mode, 'primary.main'), band)).toBeGreaterThanOrEqual(4.5)
+      // What sits on the band (the bubble of the mascot, the code, the totals) is a lighter surface
+      // with the normal text
+      const surface = colorOf(mode, 'band.surface')
+      expect(surface).not.toBe(band)
+      expect(contrastRatio(colorOf(mode, 'text.primary'), surface)).toBeGreaterThanOrEqual(7)
+      expect(contrastRatio(colorOf(mode, 'text.secondary'), surface)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(colorOf(mode, 'primary.main'), surface)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+
   it('has readable text on the warning color, which the chips of the missed zones use', () => {
     const warning = paletteOf('light')?.warning
     expect(warning && 'main' in warning && 'contrastText' in warning).toBe(true)
@@ -159,4 +181,17 @@ describe('theme', () => {
       ).toBeGreaterThanOrEqual(4.5)
     }
   })
+
+  it.each(['light', 'dark'] as const)(
+    'colors the bar of the phone like the band in %s mode, so the band reaches the top of the screen',
+    (mode) => {
+      const html = readFileSync('index.html', 'utf8')
+      const meta = html.match(
+        new RegExp(
+          `name="theme-color" media="\\(prefers-color-scheme: ${mode}\\)" content="([^"]+)"`,
+        ),
+      )
+      expect(meta?.[1].toLowerCase()).toBe(colorOf(mode, 'band.main').toLowerCase())
+    },
+  )
 })
