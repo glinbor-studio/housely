@@ -56,3 +56,6 @@ service-account*.json
 *-service-account*.json
 *-key.json
 /docs/assets/guide/
+
+# Screenshots rendered by scripts/ci-screenshots.mjs in CI
+/build/
