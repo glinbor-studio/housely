@@ -25,6 +25,13 @@ describe('ColorPicker', () => {
     expect(screen.getByRole('button', { name: 'Green' }).getAttribute('aria-pressed')).toBe('false')
   })
 
+  it('marks the chosen color with the check icon of the app, not a typed character', () => {
+    setup()
+    const chosen = screen.getByRole('button', { name: 'Blue' })
+    expect(chosen.querySelector('svg')).toBeTruthy()
+    expect(chosen.textContent).toBe('')
+  })
+
   it('reports the color that is picked', async () => {
     const { onChange } = setup()
     await userEvent.click(screen.getByRole('button', { name: 'Pink' }))
