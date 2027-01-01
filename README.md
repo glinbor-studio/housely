@@ -44,6 +44,7 @@ It is built to be used for real, every week, in a real home: it installs on the 
 - **Several homes, one account.** Keep more than one home on the device and switch between them. Sign in with Google and your homes come back on any phone.
 - **Lost phone? No problem.** With Google your homes come back. Without it, the owner can release a housemate so they rejoin from a new phone, keeping what they already cleaned. A housemate who signs in to an existing Google account brings their homes along.
 - **The owner is in charge.** Edit people and zones (the change applies from next week and never rewrites past weeks), rename the home, hand it over to a housemate who has Google linked, or delete it for good.
+- **An Android app that tells you when it is out of date.** The APK opens the live website, and a banner offers the new APK when a newer release is out.
 - **Spanish and English, light and dark.** Installable on Android and iPhone, comfortable touch targets and safe-area support. The back button closes dialogs and goes back through the sections.
 
 ## How the rotation works

@@ -15,7 +15,7 @@ IMPORTANT: On iPhone, Safari deletes the data of a website that is not opened fo
 Install it from Chrome:
 
 * *From Chrome*: open the address and accept the *Install app* prompt, or use the menu and *Install app*.
-* *The APK* is still being tested: it does not open on some phones. Until it does, install from Chrome; it is the same app and it updates itself.
+* *The APK*: download `housely-android-vX.Y.Z.apk` from the latest release and open it. It is the same app as the website, which updates itself; when a newer APK is out, a banner in the app says so, with *Download* to get it and *Not now* to wait for the next one.
 
 == The sections
 The bar at the bottom has five sections:
