@@ -1,6 +1,6 @@
 import { UNKNOWN_PERSON_COLOR } from '../domain/palette'
-import { SIZE } from '../theme'
-import { useState } from 'react'
+import { RADIUS, SIZE, SURFACE_SHADOW } from '../theme'
+import { useState, type ReactNode } from 'react'
 import {
   Box,
   Button,
@@ -34,6 +34,8 @@ import type { PickableCleaning } from './WeekCalendar'
 import { EmptyState } from './EmptyState'
 import { ShareButton } from './ShareButton'
 import { ZoneIcon } from './ZoneIcon'
+import { ListIcon, WeekIcon } from './icons'
+import { MascotSays, PageBand, PageSheet, SectionLabel } from './Page'
 import { SettleForm, type SettleInput } from './SettleForm'
 import { layerBase, layerDepth, useLayer, withDepth, type LayerProps } from './useLayer'
 
@@ -53,7 +55,20 @@ export interface SettleSupport {
   onUndo: (weekIndex: number, zone: string) => void
 }
 
+// A block of the sheet: rows on one surface with a thin line between them
+const blockSx = {
+  bgcolor: 'background.paper',
+  borderRadius: `${RADIUS.large}px`,
+  boxShadow: SURFACE_SHADOW,
+  px: 2,
+  '& > * + *': { borderTop: 1, borderColor: 'divider' },
+} as const
+
 interface HistoryViewProps extends LayerProps {
+  // The name of the flat and its menus, at the top of the band
+  header?: ReactNode
+  // How many past cleanings the current person still has to settle: what the mascot talks about
+  mineToSettle?: number
   weeks: HistoryWeek[]
   // Name and color of each person by id
   names: Record<string, string>
@@ -366,167 +381,170 @@ const SettleSection = ({
   return (show === 'missed' ? missed.length === 0 : settled.length === 0) ? null : (
     <Stack spacing={2}>
       {show === 'missed' && missed.length > 0 ? (
-        <Stack component="section" aria-label={t('settle.section')} spacing={1}>
-          <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-            <Typography variant="h6" component="h3">
-              {t('settle.section')}
-            </Typography>
-            <ShareButton message={shameMessage} label={t('whatsapp.shame.share')} iconOnly />
-          </Stack>
-          {visibleMissed.map(({ week, entry }, index) => {
-            const layerKey = settleLayer(week.weekIndex, entry.zone)
-            const memberName = names[settle.currentMemberId] ?? '?'
-            const freeMessage = t('whatsapp.free.message', { name: memberName })
-            return (
-              <Appear key={`${week.weekIndex}_${entry.zone}`} enabled={index >= MAX_SETTLE_SHOWN}>
-                <Stack
-                  spacing={1}
-                  data-missed=""
-                  // The zones of the person say "Yours" and have the button; the others stay quiet
-                  sx={{ py: 0.5 }}
-                >
-                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                    <ZoneIcon zone={entry.zone} color="action" />
-                    <Box sx={{ flexGrow: 1 }}>
-                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                        <Typography sx={{ fontWeight: 700 }}>{entry.zone}</Typography>
-                        {entry.memberId === settle.currentMemberId ? (
-                          <Chip
-                            size="small"
-                            color="primary"
-                            variant="outlined"
-                            label={t('settle.yours')}
-                          />
-                        ) : null}
-                      </Stack>
-                      <Typography variant="body2" color="text.secondary">
-                        {`${names[entry.memberId] ?? '?'} · ${t('settle.weekOf', { date: day(week.startsOn), endDate: day(weekEndDate(week.startsOn, 0)) })}`}
-                      </Typography>
-                    </Box>
-                    {entry.memberId === settle.currentMemberId ? (
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        aria-label={t('settle.buttonAria', {
-                          zone: entry.zone,
-                          date: day(week.startsOn),
-                        })}
-                        onClick={() => layers.open(layerKey)}
-                      >
-                        {t('settle.button')}
-                      </Button>
-                    ) : (
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ textAlign: 'right' }}
-                      >
-                        {t('settle.waiting', { name: names[entry.memberId] ?? '?' })}
-                      </Typography>
-                    )}
-                  </Stack>
-                  {/* Settling a zone is a modal of its own: it says which zone and week it is about */}
-                  <Dialog
-                    open={layerBase(layers.current) === layerKey}
-                    fullWidth
-                    maxWidth="sm"
-                    onClose={() => {
-                      setDebtFreeLayer(null)
-                      layers.close(layerKey)
-                    }}
+        <Stack component="section" aria-label={t('settle.section')} spacing={1.5}>
+          <SectionLabel
+            action={
+              <ShareButton message={shameMessage} label={t('whatsapp.shame.share')} iconOnly />
+            }
+          >
+            {t('settle.section')}
+          </SectionLabel>
+          <Box sx={blockSx}>
+            {visibleMissed.map(({ week, entry }, index) => {
+              const layerKey = settleLayer(week.weekIndex, entry.zone)
+              const memberName = names[settle.currentMemberId] ?? '?'
+              const freeMessage = t('whatsapp.free.message', { name: memberName })
+              return (
+                <Appear key={`${week.weekIndex}_${entry.zone}`} enabled={index >= MAX_SETTLE_SHOWN}>
+                  <Stack
+                    spacing={1}
+                    data-missed=""
+                    // The zones of the person say "Yours" and have the button; the others stay quiet
+                    sx={{ py: 1.25 }}
                   >
-                    <DialogTitle>
-                      {t('settle.dialogTitle', { zone: entry.zone })}
-                      <Typography variant="body2" color="text.secondary" component="div">
-                        {`${names[entry.memberId] ?? '?'} · ${t('settle.weekOf', { date: day(week.startsOn), endDate: day(weekEndDate(week.startsOn, 0)) })}`}
-                      </Typography>
-                    </DialogTitle>
-                    <DialogContent>
-                      <AnimatePresence mode="wait">
-                        {debtFreeLayer === layerKey ? (
-                          <m.div
-                            key="free"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0, y: -8 }}
-                            transition={FADE}
-                          >
-                            <Stack spacing={1}>
-                              <Typography color="success.main" sx={{ fontWeight: 600 }}>
-                                {t('whatsapp.free.congrats')}
-                              </Typography>
-                              <Stack direction="row" spacing={1}>
-                                <ShareButton
-                                  message={freeMessage}
-                                  label={t('whatsapp.free.share')}
-                                  variant="contained"
-                                />
-                                <Button
-                                  onClick={() => {
-                                    setDebtFreeLayer(null)
-                                    layers.close(layerKey)
-                                  }}
-                                >
-                                  {t('common.close')}
-                                </Button>
-                              </Stack>
-                            </Stack>
-                          </m.div>
-                        ) : (
-                          <m.div
-                            key="form"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0, y: -8 }}
-                            transition={FADE}
-                          >
-                            <SettleForm
-                              zone={entry.zone}
-                              startsOn={week.startsOn}
-                              today={today}
-                              weekIndex={week.weekIndex}
-                              takeable={settle.takeable}
-                              names={names}
-                              colors={colors}
-                              busy={settle.busy}
-                              error={settle.error}
-                              depth={
-                                layerBase(layers.current) === layerKey
-                                  ? layerDepth(layers.current)
-                                  : 0
-                              }
-                              onDepth={(depth) => layers.open(withDepth(layerKey, depth))}
-                              onBack={() => layers.back(layerKey)}
-                              onCancel={() => layers.close(layerKey)}
-                              onSave={async (input) => {
-                                const saved = await settle.onSettle({
-                                  ...input,
-                                  weekIndex: week.weekIndex,
-                                  zone: entry.zone,
-                                })
-                                if (saved) {
-                                  // If this was the member's last pending zone, show the debt-free share prompt
-                                  if (
-                                    myMissedCount === 1 &&
-                                    entry.memberId === settle.currentMemberId
-                                  ) {
-                                    setDebtFreeLayer(layerKey)
-                                  } else {
-                                    // Another zone may have been opened while this one was saving: that one stays
-                                    layers.close(layerKey)
-                                  }
-                                }
-                              }}
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                      <ZoneIcon zone={entry.zone} color="action" />
+                      <Box sx={{ flexGrow: 1 }}>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                          <Typography sx={{ fontWeight: 700 }}>{entry.zone}</Typography>
+                          {entry.memberId === settle.currentMemberId ? (
+                            <Chip
+                              size="small"
+                              color="primary"
+                              variant="outlined"
+                              label={t('settle.yours')}
                             />
-                          </m.div>
-                        )}
-                      </AnimatePresence>
-                    </DialogContent>
-                  </Dialog>
-                </Stack>
-              </Appear>
-            )
-          })}
+                          ) : null}
+                        </Stack>
+                        <Typography variant="body2" color="text.secondary">
+                          {`${names[entry.memberId] ?? '?'} · ${t('settle.weekOf', { date: day(week.startsOn), endDate: day(weekEndDate(week.startsOn, 0)) })}`}
+                        </Typography>
+                      </Box>
+                      {entry.memberId === settle.currentMemberId ? (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          aria-label={t('settle.buttonAria', {
+                            zone: entry.zone,
+                            date: day(week.startsOn),
+                          })}
+                          onClick={() => layers.open(layerKey)}
+                        >
+                          {t('settle.button')}
+                        </Button>
+                      ) : (
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ textAlign: 'right' }}
+                        >
+                          {t('settle.waiting', { name: names[entry.memberId] ?? '?' })}
+                        </Typography>
+                      )}
+                    </Stack>
+                    {/* Settling a zone is a modal of its own: it says which zone and week it is about */}
+                    <Dialog
+                      open={layerBase(layers.current) === layerKey}
+                      fullWidth
+                      maxWidth="sm"
+                      onClose={() => {
+                        setDebtFreeLayer(null)
+                        layers.close(layerKey)
+                      }}
+                    >
+                      <DialogTitle>
+                        {t('settle.dialogTitle', { zone: entry.zone })}
+                        <Typography variant="body2" color="text.secondary" component="div">
+                          {`${names[entry.memberId] ?? '?'} · ${t('settle.weekOf', { date: day(week.startsOn), endDate: day(weekEndDate(week.startsOn, 0)) })}`}
+                        </Typography>
+                      </DialogTitle>
+                      <DialogContent>
+                        <AnimatePresence mode="wait">
+                          {debtFreeLayer === layerKey ? (
+                            <m.div
+                              key="free"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0, y: -8 }}
+                              transition={FADE}
+                            >
+                              <Stack spacing={1}>
+                                <Typography color="success.main" sx={{ fontWeight: 600 }}>
+                                  {t('whatsapp.free.congrats')}
+                                </Typography>
+                                <Stack direction="row" spacing={1}>
+                                  <ShareButton
+                                    message={freeMessage}
+                                    label={t('whatsapp.free.share')}
+                                    variant="contained"
+                                  />
+                                  <Button
+                                    onClick={() => {
+                                      setDebtFreeLayer(null)
+                                      layers.close(layerKey)
+                                    }}
+                                  >
+                                    {t('common.close')}
+                                  </Button>
+                                </Stack>
+                              </Stack>
+                            </m.div>
+                          ) : (
+                            <m.div
+                              key="form"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0, y: -8 }}
+                              transition={FADE}
+                            >
+                              <SettleForm
+                                zone={entry.zone}
+                                startsOn={week.startsOn}
+                                today={today}
+                                weekIndex={week.weekIndex}
+                                takeable={settle.takeable}
+                                names={names}
+                                colors={colors}
+                                busy={settle.busy}
+                                error={settle.error}
+                                depth={
+                                  layerBase(layers.current) === layerKey
+                                    ? layerDepth(layers.current)
+                                    : 0
+                                }
+                                onDepth={(depth) => layers.open(withDepth(layerKey, depth))}
+                                onBack={() => layers.back(layerKey)}
+                                onCancel={() => layers.close(layerKey)}
+                                onSave={async (input) => {
+                                  const saved = await settle.onSettle({
+                                    ...input,
+                                    weekIndex: week.weekIndex,
+                                    zone: entry.zone,
+                                  })
+                                  if (saved) {
+                                    // If this was the member's last pending zone, show the debt-free share prompt
+                                    if (
+                                      myMissedCount === 1 &&
+                                      entry.memberId === settle.currentMemberId
+                                    ) {
+                                      setDebtFreeLayer(layerKey)
+                                    } else {
+                                      // Another zone may have been opened while this one was saving: that one stays
+                                      layers.close(layerKey)
+                                    }
+                                  }
+                                }}
+                              />
+                            </m.div>
+                          )}
+                        </AnimatePresence>
+                      </DialogContent>
+                    </Dialog>
+                  </Stack>
+                </Appear>
+              )
+            })}
+          </Box>
           {missed.length > MAX_SETTLE_SHOWN ? (
             <Button sx={{ alignSelf: 'center' }} onClick={() => setShowAllMissed(!showAllMissed)}>
               {showAllMissed
@@ -538,71 +556,71 @@ const SettleSection = ({
       ) : null}
 
       {show === 'settled' && settled.length > 0 ? (
-        <Stack component="section" aria-label={t('settle.sectionSettled')} spacing={1}>
-          <Typography variant="h6" component="h3">
-            {t('settle.sectionSettled')}
-          </Typography>
-          {visibleSettled.map(({ week, entry }, index) => {
-            const settlement = entry.settlement!
-            // A zone made up with a cleaning can be undone while that cleaning is not done
-            const tookEntry =
-              settlement.kind === 'madeUp'
-                ? weeks
-                    .find((item) => item.weekIndex === settlement.tookWeek)
-                    ?.entries.find((item) => item.zone === settlement.tookZone)
-                : undefined
-            const canUndo =
-              (settle.isOwner || settle.currentMemberId === settlement.memberId) &&
-              tookEntry?.doneAt == null
-            return (
-              <Appear key={`${week.weekIndex}_${entry.zone}`} enabled={index >= MAX_SETTLE_SHOWN}>
-                <Stack spacing={0.25}>
-                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                    <ZoneIcon zone={entry.zone} color="action" />
-                    <Box sx={{ flexGrow: 1 }}>
-                      <Typography sx={{ fontWeight: 700 }}>{entry.zone}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {`${names[entry.memberId] ?? '?'} · ${t('settle.weekOf', { date: day(week.startsOn), endDate: day(weekEndDate(week.startsOn, 0)) })}`}
-                      </Typography>
-                      {/* How it was settled is a line of its own: inside a pill it wrapped on narrow phones */}
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          fontWeight: 600,
-                          color: settlement.kind === 'away' ? 'text.secondary' : 'success.main',
-                        }}
-                      >
-                        {settlementLabel(t, names, settlement, day, weekStart)}
-                      </Typography>
-                    </Box>
-                  </Stack>
-                  {settlement.note ? <Typography>{settlement.note}</Typography> : null}
-                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                    {
-                      // Who owed the zone settled it: it is only said when somebody else recorded it
-                      settlement.memberId !== entry.memberId ? (
+        <Stack component="section" aria-label={t('settle.sectionSettled')} spacing={1.5}>
+          <SectionLabel>{t('settle.sectionSettled')}</SectionLabel>
+          <Box sx={{ ...blockSx, '& > *': { py: 1.25 } }}>
+            {visibleSettled.map(({ week, entry }, index) => {
+              const settlement = entry.settlement!
+              // A zone made up with a cleaning can be undone while that cleaning is not done
+              const tookEntry =
+                settlement.kind === 'madeUp'
+                  ? weeks
+                      .find((item) => item.weekIndex === settlement.tookWeek)
+                      ?.entries.find((item) => item.zone === settlement.tookZone)
+                  : undefined
+              const canUndo =
+                (settle.isOwner || settle.currentMemberId === settlement.memberId) &&
+                tookEntry?.doneAt == null
+              return (
+                <Appear key={`${week.weekIndex}_${entry.zone}`} enabled={index >= MAX_SETTLE_SHOWN}>
+                  <Stack spacing={0.25}>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                      <ZoneIcon zone={entry.zone} color="action" />
+                      <Box sx={{ flexGrow: 1 }}>
+                        <Typography sx={{ fontWeight: 700 }}>{entry.zone}</Typography>
                         <Typography variant="body2" color="text.secondary">
-                          {t('settle.by', { name: names[settlement.memberId] ?? '?' })}
+                          {`${names[entry.memberId] ?? '?'} · ${t('settle.weekOf', { date: day(week.startsOn), endDate: day(weekEndDate(week.startsOn, 0)) })}`}
                         </Typography>
-                      ) : null
-                    }
-                    {canUndo ? (
-                      <Button
-                        size="small"
-                        aria-label={t('settle.undoAria', {
-                          zone: entry.zone,
-                          date: day(week.startsOn),
-                        })}
-                        onClick={() => settle.onUndo(week.weekIndex, entry.zone)}
-                      >
-                        {t('settle.undo')}
-                      </Button>
-                    ) : null}
+                        {/* How it was settled is a line of its own: inside a pill it wrapped on narrow phones */}
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            fontWeight: 600,
+                            color: settlement.kind === 'away' ? 'text.secondary' : 'success.main',
+                          }}
+                        >
+                          {settlementLabel(t, names, settlement, day, weekStart)}
+                        </Typography>
+                      </Box>
+                    </Stack>
+                    {settlement.note ? <Typography>{settlement.note}</Typography> : null}
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                      {
+                        // Who owed the zone settled it: it is only said when somebody else recorded it
+                        settlement.memberId !== entry.memberId ? (
+                          <Typography variant="body2" color="text.secondary">
+                            {t('settle.by', { name: names[settlement.memberId] ?? '?' })}
+                          </Typography>
+                        ) : null
+                      }
+                      {canUndo ? (
+                        <Button
+                          size="small"
+                          aria-label={t('settle.undoAria', {
+                            zone: entry.zone,
+                            date: day(week.startsOn),
+                          })}
+                          onClick={() => settle.onUndo(week.weekIndex, entry.zone)}
+                        >
+                          {t('settle.undo')}
+                        </Button>
+                      ) : null}
+                    </Stack>
                   </Stack>
-                </Stack>
-              </Appear>
-            )
-          })}
+                </Appear>
+              )
+            })}
+          </Box>
           {settled.length > MAX_SETTLE_SHOWN ? (
             <Button sx={{ alignSelf: 'center' }} onClick={() => setShowAllSettled(!showAllSettled)}>
               {showAllSettled
@@ -618,6 +636,8 @@ const SettleSection = ({
 
 // The cleanings seen on a calendar, at a glance, or week by week with the numbers per person.
 export const HistoryView = ({
+  header,
+  mineToSettle = 0,
   weeks,
   names,
   colors,
@@ -637,90 +657,135 @@ export const HistoryView = ({
   const { t } = useTranslation()
   const [view, setView] = useState<View>(initialView)
 
-  return weeks.length === 0 ? (
-    <EmptyState text={t('history.empty')} />
-  ) : (
-    <Stack spacing={3}>
-      <ToggleButtonGroup
-        exclusive
-        size="small"
-        value={view}
-        aria-label={t('history.view')}
-        sx={{ alignSelf: 'flex-start' }}
-        // Pressing the active view would deselect it: that is ignored
-        onChange={(_, next: View | null) => (next === null ? undefined : setView(next))}
-      >
-        <ToggleButton value="calendar" sx={{ px: 2 }}>
-          {t('history.viewCalendar')}
-        </ToggleButton>
-        <ToggleButton value="list" sx={{ px: 2 }}>
-          {t('history.viewList')}
-        </ToggleButton>
-      </ToggleButtonGroup>
-      <m.div
-        key={view}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.18 }}
-      >
-        {view === 'calendar' ? (
-          <Stack spacing={3}>
-            {settle ? (
-              <SettleSection
-                show="missed"
-                weeks={weeks}
-                names={names}
-                currentWeek={currentWeek}
-                weekStart={weekStart}
-                today={today}
-                colors={colors}
-                settle={settle}
-                layer={layer}
-                onOpenLayer={onOpenLayer}
-                onCloseLayer={onCloseLayer}
-                onBackLayer={onBackLayer}
-              />
-            ) : null}
-            <MonthCalendar
-              completions={calendarCompletions}
-              people={Object.fromEntries(
-                Object.entries(names).map(([id, name]) => [
-                  id,
-                  { name, color: colors[id] ?? UNKNOWN_PERSON_COLOR },
-                ]),
-              )}
-              today={today}
-              rotationStart={weekStart(0)}
-            />
-            {settle ? (
-              <SettleSection
-                show="settled"
-                weeks={weeks}
-                names={names}
-                currentWeek={currentWeek}
-                weekStart={weekStart}
-                today={today}
-                colors={colors}
-                settle={settle}
-                layer={layer}
-                onOpenLayer={onOpenLayer}
-                onCloseLayer={onCloseLayer}
-                onBackLayer={onBackLayer}
-              />
-            ) : null}
-          </Stack>
+  return (
+    <>
+      <PageBand>
+        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>{header}</Box>
+          {weeks.length === 0 ? null : (
+            // Two options only: two small buttons with a symbol, not a bar across the screen
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={view}
+              aria-label={t('history.view')}
+              // Pressing the active view would deselect it: that is ignored
+              onChange={(_, next: View | null) => (next === null ? undefined : setView(next))}
+              sx={{
+                flexShrink: 0,
+                bgcolor: 'band.surface',
+                p: 0.375,
+                borderRadius: `${RADIUS.large - 2}px`,
+                '& .MuiToggleButton-root': {
+                  border: 0,
+                  borderRadius: `${RADIUS.medium + 2}px !important`,
+                  color: 'text.secondary',
+                },
+                '& .Mui-selected': { color: 'primary.main' },
+              }}
+            >
+              <ToggleButton value="calendar" aria-label={t('history.viewCalendar')}>
+                <WeekIcon />
+              </ToggleButton>
+              <ToggleButton value="list" aria-label={t('history.viewList')}>
+                <ListIcon />
+              </ToggleButton>
+            </ToggleButtonGroup>
+          )}
+        </Stack>
+        <MascotSays
+          mood={mineToSettle > 0 ? 'worried' : 'happy'}
+          text={
+            mineToSettle > 0
+              ? t(mineToSettle === 1 ? 'history.mascot.one' : 'history.mascot.many', {
+                  n: mineToSettle,
+                })
+              : t('history.mascot.none')
+          }
+        />
+      </PageBand>
+      <PageSheet>
+        {weeks.length === 0 ? (
+          <EmptyState text={t('history.empty')} />
         ) : (
-          <HistoryList
-            weeks={weeks}
-            names={names}
-            colors={colors}
-            currentWeek={currentWeek}
-            weekStart={weekStart}
-            people={people}
-            zones={zones}
-          />
+          <m.div
+            key={view}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.18 }}
+          >
+            {view === 'calendar' ? (
+              <Stack spacing={3}>
+                {settle ? (
+                  <SettleSection
+                    show="missed"
+                    weeks={weeks}
+                    names={names}
+                    currentWeek={currentWeek}
+                    weekStart={weekStart}
+                    today={today}
+                    colors={colors}
+                    settle={settle}
+                    layer={layer}
+                    onOpenLayer={onOpenLayer}
+                    onCloseLayer={onCloseLayer}
+                    onBackLayer={onBackLayer}
+                  />
+                ) : null}
+                <Stack component="section" aria-label={t('history.calendarTitle')} spacing={1.5}>
+                  <SectionLabel>{t('history.calendarTitle')}</SectionLabel>
+                  <Box
+                    sx={{
+                      bgcolor: 'background.paper',
+                      borderRadius: `${RADIUS.large}px`,
+                      boxShadow: SURFACE_SHADOW,
+                      p: 1.5,
+                    }}
+                  >
+                    <MonthCalendar
+                      completions={calendarCompletions}
+                      people={Object.fromEntries(
+                        Object.entries(names).map(([id, name]) => [
+                          id,
+                          { name, color: colors[id] ?? UNKNOWN_PERSON_COLOR },
+                        ]),
+                      )}
+                      today={today}
+                      rotationStart={weekStart(0)}
+                    />
+                  </Box>
+                </Stack>
+                {settle ? (
+                  <SettleSection
+                    show="settled"
+                    weeks={weeks}
+                    names={names}
+                    currentWeek={currentWeek}
+                    weekStart={weekStart}
+                    today={today}
+                    colors={colors}
+                    settle={settle}
+                    layer={layer}
+                    onOpenLayer={onOpenLayer}
+                    onCloseLayer={onCloseLayer}
+                    onBackLayer={onBackLayer}
+                  />
+                ) : null}
+              </Stack>
+            ) : (
+              <HistoryList
+                weeks={weeks}
+                names={names}
+                colors={colors}
+                currentWeek={currentWeek}
+                weekStart={weekStart}
+                people={people}
+                zones={zones}
+              />
+            )}
+          </m.div>
         )}
-      </m.div>
-    </Stack>
+      </PageSheet>
+    </>
   )
 }

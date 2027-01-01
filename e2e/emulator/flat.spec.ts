@@ -125,13 +125,13 @@ test('the back button goes to the previous section and closes the views that wer
   await openTab(page, 'History')
   await openTab(page, 'People')
   await openTab(page, 'Expenses')
-  await expect(page.getByRole('heading', { name: /^expenses$/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /add expense/i })).toBeVisible()
   // Changing section replaces the page: the name of the home is there once, not once per visited section
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
   // Back closes the expenses, not the app
   await page.goBack()
-  await expect(page.getByRole('heading', { name: /^expenses$/i })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /add expense/i })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^expenses/i })).toBeVisible()
   // ...then goes to the section before, and to the first one
   await page.goBack()
@@ -143,7 +143,7 @@ test('the back button goes to the previous section and closes the views that wer
   await page.goForward()
   await page.goForward()
   await page.goForward()
-  await expect(page.getByRole('heading', { name: /^expenses$/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /add expense/i })).toBeVisible()
 })
 
 test('the owner releases a housemate who lost their phone, and they rejoin from a new one', async ({
@@ -574,9 +574,15 @@ test('the back button closes the dialogs and forms that are open before it leave
   await expect(page.getByLabel(/amount/i)).toBeVisible()
   await page.goBack()
   await expect(page.getByLabel(/amount/i)).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: /^expenses$/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /add expense/i })).toBeVisible()
+  // Settling up is a view of its own: back closes it and leaves the expenses
+  await page.getByRole('button', { name: /^settle up/i }).click()
+  await expect(page.getByRole('button', { name: 'Back to expenses' })).toBeVisible()
   await page.goBack()
-  await expect(page.getByRole('heading', { name: /^expenses$/i })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Back to expenses' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /add expense/i })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('button', { name: /add expense/i })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^expenses/i })).toBeVisible()
 })
 
@@ -742,6 +748,8 @@ test('housemates share expenses, see who owes whom and settle up', async ({
   await page.getByRole('button', { name: /^save$/i }).click()
   await expect(page.getByRole('heading', { name: 'Groceries' })).toBeVisible()
   await expect(page.getByText('€30.50').first()).toBeVisible()
+  // Who owes whom is one tap away, in the settle up
+  await page.getByRole('button', { name: /^settle up/i }).click()
   await expect(page.getByText('Ana is owed €15.25')).toBeVisible()
   await expect(page.getByText('Ben owes €15.25')).toBeVisible()
 
@@ -754,14 +762,19 @@ test('housemates share expenses, see who owes whom and settle up', async ({
   await expect(ben.getByRole('heading', { name: 'Groceries' })).toBeVisible()
   await expect(ben.getByRole('button', { name: /edit groceries/i })).toHaveCount(0)
   await expect(ben.getByRole('button', { name: /delete groceries/i })).toHaveCount(0)
+  await expect(ben.getByRole('button', { name: /options for groceries/i })).toHaveCount(0)
+  await ben.getByRole('button', { name: /^settle up/i }).click()
   await ben.getByRole('button', { name: /mark as paid/i }).click()
-  await expect(ben.getByText('Everything is settled')).toBeVisible()
+  await expect(ben.getByText('Everything is settled').first()).toBeVisible()
 
   // Ana sees it settled, in real time, and can still edit her own expense
-  await expect(page.getByText('Everything is settled')).toBeVisible()
+  await expect(page.getByText('Everything is settled').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Back to expenses' }).click()
+  await page.getByRole('button', { name: /options for groceries/i }).click()
   await page.getByRole('button', { name: /edit groceries/i }).click()
   await page.getByLabel(/amount/i).fill('40')
   await page.getByRole('button', { name: /^save$/i }).click()
+  await page.getByRole('button', { name: /^settle up/i }).click()
   await expect(page.getByText('Ben owes €4.75')).toBeVisible()
 
   // The accessibility of the view, once the buttons stop changing (a button that is busy fades to its
@@ -779,6 +792,8 @@ test('housemates share expenses, see who owes whom and settle up', async ({
   ).toEqual([])
 
   // Ana deletes the expense after being asked
+  await page.getByRole('button', { name: 'Back to expenses' }).click()
+  await page.getByRole('button', { name: /options for groceries/i }).click()
   await page.getByRole('button', { name: /delete groceries/i }).click()
   await page.getByRole('button', { name: /yes, delete/i }).click()
   await expect(page.getByRole('heading', { name: 'Groceries' })).toHaveCount(0)

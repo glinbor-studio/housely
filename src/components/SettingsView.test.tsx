@@ -88,13 +88,34 @@ describe('SettingsView', () => {
     expect(screen.getByText('Could not link')).toBeTruthy()
   })
 
-  it('draws the actions that cannot be taken back as buttons with a red border, not as loose red text', () => {
+  it('draws the actions that cannot be taken back in red, as buttons of their own', () => {
     setup({ isOwner: true })
     for (const name of [/^log out$/i, /^delete home$/i]) {
       const button = screen.getByRole('button', { name })
-      expect(button.className).toContain('MuiButton-outlined')
       expect(button.className).toContain('MuiButton-colorError')
     }
+  })
+
+  it('shows the account at the top, in the band, with the person and their Google account', () => {
+    setup({
+      isGoogle: true,
+      accountEmail: 'ana@example.com',
+      person: { name: 'Ana', color: '#1976d2' },
+    })
+    const account = screen.getByRole('region', { name: 'Account' })
+    expect(account.closest('[data-page-band]')).toBeTruthy()
+    expect(within(account).getByText('Ana')).toBeTruthy()
+    expect(within(account).getByText(/ana@example.com/)).toBeTruthy()
+    expect(account.querySelector('[data-google-badge]')).toBeTruthy()
+  })
+
+  it('groups the preferences and the home in blocks of rows, each under its name', () => {
+    setup({ isOwner: true })
+    expect(screen.getByRole('heading', { level: 2, name: 'Preferences' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'This home' })).toBeTruthy()
+    const home = screen.getByRole('region', { name: 'This home' })
+    expect(home.querySelectorAll('li')).toHaveLength(2)
+    expect(document.querySelector('.MuiCard-root')).toBeNull()
   })
 
   it('offers to change home in the section of the home, for every member, and not in the account', () => {

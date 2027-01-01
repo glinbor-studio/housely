@@ -7,6 +7,8 @@ import {
   Menu,
   MenuItem,
   Snackbar,
+  type SxProps,
+  type Theme,
 } from '@mui/material'
 import { useTranslation } from '../i18n/useTranslation'
 import { CopyIcon, MailIcon, ShareIcon, TelegramIcon, WhatsAppIcon } from './icons'
@@ -22,6 +24,8 @@ interface ShareButtonProps {
   iconOnly?: boolean
   variant?: 'text' | 'outlined' | 'contained'
   fullWidth?: boolean
+  // The look of the button where it sits (on the band, for instance)
+  sx?: SxProps<Theme>
   size?: 'small' | 'medium' | 'large'
 }
 
@@ -36,6 +40,7 @@ export const ShareButton = ({
   label,
   iconOnly = false,
   variant = 'text',
+  sx,
   fullWidth = false,
   size = 'medium',
 }: ShareButtonProps) => {
@@ -77,6 +82,7 @@ export const ShareButton = ({
           aria-label={label}
           aria-haspopup="menu"
           size={size}
+          sx={sx}
           onClick={(event) => void share(event.currentTarget)}
         >
           <ShareIcon />
@@ -87,6 +93,7 @@ export const ShareButton = ({
           variant={variant}
           size={size}
           fullWidth={fullWidth}
+          sx={sx}
           startIcon={<ShareIcon />}
           onClick={(event) => void share(event.currentTarget)}
         >

@@ -2,15 +2,15 @@ import { Badge, Box, ButtonBase, Paper } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useTranslation } from '../i18n/useTranslation'
 import { RADIUS, TAB_BAR_HEIGHT, TAB_BAR_OFFSET } from '../theme'
-import { HistoryIcon, PeopleIcon, ReceiptArrowsIcon, SettingsIcon, SparkleIcon } from './icons'
+import { HistoryIcon, PeopleIcon, SettingsIcon, WalletIcon, WeekIcon } from './icons'
 
 export type Tab = 'week' | 'history' | 'members' | 'expenses' | 'settings'
 
 const TABS: Array<{ value: Tab; icon: React.ReactElement }> = [
-  { value: 'week', icon: <SparkleIcon /> },
+  { value: 'week', icon: <WeekIcon /> },
   { value: 'history', icon: <HistoryIcon /> },
   { value: 'members', icon: <PeopleIcon /> },
-  { value: 'expenses', icon: <ReceiptArrowsIcon /> },
+  { value: 'expenses', icon: <WalletIcon /> },
   { value: 'settings', icon: <SettingsIcon /> },
 ]
 

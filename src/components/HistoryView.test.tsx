@@ -14,6 +14,7 @@ const setup = (
   currentWeek: number,
   completions: Parameters<typeof buildHistory>[0]['completions'],
   initialView: 'calendar' | 'list' = 'list',
+  mineToSettle = 0,
 ) => {
   const weeks = buildHistory({ layouts, completions, currentWeek, startDate: '2026-10-12' })
   render(
@@ -32,6 +33,7 @@ const setup = (
       }))}
       today="2026-10-20"
       initialView={initialView}
+      mineToSettle={mineToSettle}
     />,
   )
 }
@@ -102,6 +104,35 @@ describe('HistoryView', () => {
     expect(screen.queryByRole('heading', { name: /october 2026/i })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /^calendar$/i }))
     expect(screen.getByRole('heading', { name: /october 2026/i })).toBeTruthy()
+  })
+
+  it('switches the view with two small buttons in the band, a calendar and a list, named for who cannot see them', () => {
+    setup(2, [], 'calendar')
+    const band = document.querySelector('[data-page-band]') as HTMLElement
+    const calendar = within(band).getByRole('button', { name: /^calendar$/i })
+    const list = within(band).getByRole('button', { name: /^list$/i })
+    expect(calendar.querySelector('svg')?.getAttribute('data-icon')).toBe('week')
+    expect(list.querySelector('svg')?.getAttribute('data-icon')).toBe('list')
+    // Only the symbol shows: two options do not need the whole width of the screen
+    expect(calendar.textContent).toBe('')
+    expect(calendar.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('says what the calendar is for in the name of its block', () => {
+    setup(2, [], 'calendar')
+    expect(screen.getByRole('heading', { level: 2, name: 'Who cleaned each day' })).toBeTruthy()
+  })
+
+  it('lets the mascot say how many cleanings the person has left to settle, or that all is done', () => {
+    setup(2, [], 'calendar', 2)
+    expect(screen.getByTestId('mascot-line').textContent).toBe(
+      'You have 2 cleanings left to settle. Get them done and move on!',
+    )
+  })
+
+  it('lets the mascot celebrate when the person has nothing left to settle', () => {
+    setup(2, [], 'calendar', 0)
+    expect(screen.getByTestId('mascot-line').textContent).toBe('All up to date. Well done!')
   })
 
   it('shows the color of each person next to their name in the list', () => {

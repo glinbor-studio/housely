@@ -17,9 +17,21 @@ describe('zoneKind', () => {
     expect(zoneKind('sAlÓn')).toBe('living')
   })
 
+  it('recognizes the terrace, the hall and the laundry, which many flats also have', () => {
+    expect(['Terraza', 'Balcón', 'Terrace', 'Balcony', 'Patio'].map(zoneKind)).toEqual(
+      Array(5).fill('outdoor'),
+    )
+    expect(['Pasillo', 'Entrada', 'Recibidor', 'Hallway', 'Entrance'].map(zoneKind)).toEqual(
+      Array(5).fill('hall'),
+    )
+    expect(['Lavadero', 'Tendedero', 'Laundry', 'Cuarto de la lavadora'].map(zoneKind)).toEqual(
+      Array(4).fill('laundry'),
+    )
+  })
+
   it('leaves every other zone as other, even when it has the word room', () => {
     expect(zoneKind('Games room')).toBe('other')
-    expect(zoneKind('Terraza')).toBe('other')
+    expect(zoneKind('Escaleras')).toBe('other')
     expect(zoneKind('')).toBe('other')
   })
 })

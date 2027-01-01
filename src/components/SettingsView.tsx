@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Alert,
+  Box,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogActions,
   DialogContent,
@@ -17,10 +16,17 @@ import {
 } from '@mui/material'
 import { useColorScheme } from '@mui/material/styles'
 import { useTranslation } from '../i18n/useTranslation'
+import { RADIUS, SIZE, SURFACE_SHADOW } from '../theme'
 import { GoogleIcon } from './icons'
 import { LanguageSwitch } from './LanguageSwitch'
+import { Group, GroupItem, PageBand, PageSheet, SectionLabel } from './Page'
+import { GoogleBadge, PersonAvatar } from './PersonAvatar'
 
 interface SettingsViewProps {
+  // The name of the flat and its menus, at the top of the band
+  header?: ReactNode
+  // Who is using the app in this flat, shown with the account
+  person?: { name: string; color: string }
   isGoogle: boolean
   accountEmail: string | null
   linkBusy: boolean
@@ -40,10 +46,22 @@ interface SettingsViewProps {
 }
 
 type Mode = 'light' | 'dark' | 'system'
+
+// A row of a block that is a button in full: its name on the left and an arrow on the right
+const rowButton = {
+  justifyContent: 'space-between',
+  px: 2,
+  minHeight: 56,
+  borderRadius: 0,
+  fontWeight: 500,
+  typography: 'body1',
+} as const
 const MODES: Mode[] = ['light', 'dark', 'system']
 
 // Everything about the app and the account, away from the day to day of the flat.
 export const SettingsView = ({
+  header,
+  person,
   isGoogle,
   accountEmail,
   linkBusy,
@@ -71,24 +89,65 @@ export const SettingsView = ({
   }
 
   return (
-    <Stack spacing={3}>
-      <Card variant="outlined" component="section" aria-label={t('settings.preferences')}>
-        <CardContent>
-          <Stack spacing={2}>
-            <Typography variant="h6" component="h2">
-              {t('settings.preferences')}
-            </Typography>
-            <Stack spacing={1}>
-              <Typography variant="subtitle2" component="h3">
-                {t('common.language')}
+    <>
+      <PageBand>
+        {header}
+        <Stack
+          component="section"
+          aria-label={t('settings.account')}
+          spacing={1.5}
+          sx={{
+            bgcolor: 'band.surface',
+            color: 'text.primary',
+            borderRadius: `${RADIUS.large + 2}px`,
+            px: 2,
+            py: 1.5,
+          }}
+        >
+          <Stack direction="row" spacing={1.75} sx={{ alignItems: 'center' }}>
+            {person ? (
+              isGoogle ? (
+                <GoogleBadge>
+                  <PersonAvatar name={person.name} color={person.color} size={SIZE.avatarLg} />
+                </GoogleBadge>
+              ) : (
+                <PersonAvatar name={person.name} color={person.color} size={SIZE.avatarLg} />
+              )
+            ) : null}
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+              {person ? <Typography sx={{ fontWeight: 700 }}>{person.name}</Typography> : null}
+              <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+                {isGoogle
+                  ? accountEmail
+                    ? t('settings.linkedAs', { email: accountEmail })
+                    : t('settings.linked')
+                  : t('settings.notLinked')}
               </Typography>
+            </Box>
+          </Stack>
+          {isGoogle ? null : (
+            <Button
+              variant="outlined"
+              startIcon={<GoogleIcon />}
+              disabled={linkBusy}
+              onClick={onLinkGoogle}
+            >
+              {linkBusy ? t('saveAccess.linking') : t('saveAccess.link')}
+            </Button>
+          )}
+          {linkError ? <Alert severity="error">{linkError}</Alert> : null}
+        </Stack>
+      </PageBand>
+      <PageSheet>
+        <Stack component="section" aria-label={t('settings.preferences')} spacing={1.5}>
+          <SectionLabel>{t('settings.preferences')}</SectionLabel>
+          <Group>
+            <GroupItem sx={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+              <Typography>{t('common.language')}</Typography>
               <LanguageSwitch />
-            </Stack>
-
-            <Stack spacing={1}>
-              <Typography variant="subtitle2" component="h3">
-                {t('settings.appearance')}
-              </Typography>
+            </GroupItem>
+            <GroupItem sx={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+              <Typography>{t('settings.appearance')}</Typography>
               <ToggleButtonGroup
                 exclusive
                 size="small"
@@ -103,122 +162,104 @@ export const SettingsView = ({
                   </ToggleButton>
                 ))}
               </ToggleButtonGroup>
-            </Stack>
-          </Stack>
-        </CardContent>
-      </Card>
+            </GroupItem>
+          </Group>
+        </Stack>
 
-      <Card variant="outlined" component="section" aria-label={t('settings.account')}>
-        <CardContent>
-          <Stack spacing={1}>
-            <Typography variant="h6" component="h2">
-              {t('settings.account')}
-            </Typography>
-            {isGoogle ? (
-              <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-                <GoogleIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                <Typography>
-                  {accountEmail
-                    ? t('settings.linkedAs', { email: accountEmail })
-                    : t('settings.linked')}
-                </Typography>
-              </Stack>
-            ) : (
-              <>
-                <Typography color="text.secondary">{t('settings.notLinked')}</Typography>
-                <Button
-                  variant="outlined"
-                  startIcon={<GoogleIcon />}
-                  disabled={linkBusy}
-                  onClick={onLinkGoogle}
-                >
-                  {linkBusy ? t('saveAccess.linking') : t('saveAccess.link')}
-                </Button>
-              </>
-            )}
-            {linkError ? <Alert severity="error">{linkError}</Alert> : null}
-            <Button variant="outlined" color="error" onClick={() => setConfirmingLogOut(true)}>
-              {t('settings.logOut')}
-            </Button>
-            <Dialog open={confirmingLogOut} onClose={() => setConfirmingLogOut(false)} fullWidth>
-              <DialogTitle>{t('settings.logOut')}</DialogTitle>
-              <DialogContent>
-                <DialogContentText>
-                  {isGoogle ? t('settings.logOutGoogle') : t('settings.logOutAnonymous')}
-                </DialogContentText>
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={() => setConfirmingLogOut(false)}>{t('common.cancel')}</Button>
-                <Button color="error" disabled={logOutBusy} onClick={onLogOut}>
-                  {logOutBusy ? t('settings.loggingOut') : t('settings.logOutConfirm')}
-                </Button>
-              </DialogActions>
-            </Dialog>
-            {logOutError ? <Alert severity="error">{logOutError}</Alert> : null}
-          </Stack>
-        </CardContent>
-      </Card>
-
-      <Card variant="outlined" component="section" aria-label={t('settings.flat')}>
-        <CardContent>
-          <Stack spacing={1}>
-            <Typography variant="h6" component="h2">
-              {t('settings.flat')}
-            </Typography>
-            <Button variant="outlined" onClick={onChangeFlat}>
-              {t('flats.change')}
-            </Button>
+        <Stack component="section" aria-label={t('settings.flat')} spacing={1.5}>
+          <SectionLabel>{t('settings.flat')}</SectionLabel>
+          <Group>
+            <GroupItem sx={{ p: 0 }}>
+              <Button fullWidth color="inherit" onClick={onChangeFlat} sx={rowButton}>
+                {t('flats.change')}
+                <Box component="span" aria-hidden="true" sx={{ color: 'text.secondary' }}>
+                  ›
+                </Box>
+              </Button>
+            </GroupItem>
             {isOwner ? (
-              <>
+              <GroupItem sx={{ p: 0 }}>
                 <Button
-                  variant="outlined"
+                  fullWidth
                   color="error"
                   disabled={!online}
                   onClick={() => setConfirmingDelete(true)}
+                  sx={rowButton}
                 >
                   {t('settings.deleteFlat')}
+                  <Box component="span" aria-hidden="true">
+                    ›
+                  </Box>
                 </Button>
-                {online ? null : (
-                  <Typography variant="caption" color="text.secondary">
-                    {t('settings.deleteFlatOffline')}
-                  </Typography>
-                )}
-                <Dialog open={confirmingDelete} onClose={closeDelete} fullWidth>
-                  <DialogTitle>{t('settings.deleteFlat')}</DialogTitle>
-                  <DialogContent>
-                    <DialogContentText>
-                      {t('settings.deleteFlatWarning', { name: flatName })}
-                    </DialogContentText>
-                    <TextField
-                      autoFocus
-                      fullWidth
-                      margin="dense"
-                      label={t('settings.deleteFlatType')}
-                      value={typedName}
-                      onChange={(event) => setTypedName(event.target.value)}
-                      autoComplete="off"
-                    />
-                  </DialogContent>
-                  <DialogActions>
-                    <Button onClick={closeDelete}>{t('common.cancel')}</Button>
-                    <Button
-                      color="error"
-                      disabled={typedName.trim() !== flatName || !online}
-                      onClick={onDeleteFlat}
-                    >
-                      {t('settings.deleteFlatConfirm')}
-                    </Button>
-                  </DialogActions>
-                </Dialog>
-              </>
+              </GroupItem>
             ) : null}
-          </Stack>
-        </CardContent>
-      </Card>
+          </Group>
+          {isOwner ? (
+            <>
+              {online ? null : (
+                <Typography variant="caption" color="text.secondary">
+                  {t('settings.deleteFlatOffline')}
+                </Typography>
+              )}
+              <Dialog open={confirmingDelete} onClose={closeDelete} fullWidth>
+                <DialogTitle>{t('settings.deleteFlat')}</DialogTitle>
+                <DialogContent>
+                  <DialogContentText>
+                    {t('settings.deleteFlatWarning', { name: flatName })}
+                  </DialogContentText>
+                  <TextField
+                    autoFocus
+                    fullWidth
+                    margin="dense"
+                    label={t('settings.deleteFlatType')}
+                    value={typedName}
+                    onChange={(event) => setTypedName(event.target.value)}
+                    autoComplete="off"
+                  />
+                </DialogContent>
+                <DialogActions>
+                  <Button onClick={closeDelete}>{t('common.cancel')}</Button>
+                  <Button
+                    color="error"
+                    disabled={typedName.trim() !== flatName || !online}
+                    onClick={onDeleteFlat}
+                  >
+                    {t('settings.deleteFlatConfirm')}
+                  </Button>
+                </DialogActions>
+              </Dialog>
+            </>
+          ) : null}
+        </Stack>
 
-      <Typography variant="body2" color="text.secondary">
-        {t('settings.version', { version })}
-      </Typography>
-    </Stack>
+        <Button
+          color="error"
+          fullWidth
+          onClick={() => setConfirmingLogOut(true)}
+          sx={{ bgcolor: 'background.paper', boxShadow: SURFACE_SHADOW }}
+        >
+          {t('settings.logOut')}
+        </Button>
+        <Dialog open={confirmingLogOut} onClose={() => setConfirmingLogOut(false)} fullWidth>
+          <DialogTitle>{t('settings.logOut')}</DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              {isGoogle ? t('settings.logOutGoogle') : t('settings.logOutAnonymous')}
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setConfirmingLogOut(false)}>{t('common.cancel')}</Button>
+            <Button color="error" disabled={logOutBusy} onClick={onLogOut}>
+              {logOutBusy ? t('settings.loggingOut') : t('settings.logOutConfirm')}
+            </Button>
+          </DialogActions>
+        </Dialog>
+        {logOutError ? <Alert severity="error">{logOutError}</Alert> : null}
+
+        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
+          {t('settings.version', { version })}
+        </Typography>
+      </PageSheet>
+    </>
   )
 }

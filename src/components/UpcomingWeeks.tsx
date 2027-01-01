@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Box, ButtonBase, Card, Stack, Typography } from '@mui/material'
+import { Box, ButtonBase, Paper, Stack, Typography } from '@mui/material'
 import { AnimatePresence, m } from 'motion/react'
 import { FADE } from '../motion'
 import { formatDay } from '../domain/dates'
 import { useTranslation } from '../i18n/useTranslation'
-import { MIN_TOUCH_TARGET } from '../theme'
+import { MIN_TOUCH_TARGET, RADIUS, SURFACE_SHADOW } from '../theme'
 import { ChevronDownIcon } from './icons'
 import { ZoneIcon } from './ZoneIcon'
 
@@ -26,14 +26,19 @@ export const UpcomingWeeks = ({ weeks }: UpcomingWeeksProps) => {
   const { t, locale } = useTranslation()
   const [open, setOpen] = useState(false)
   return weeks.length === 0 ? null : (
-    <Card variant="outlined" component="section" aria-label={t('week.upcoming')}>
+    <Paper
+      elevation={0}
+      component="section"
+      aria-label={t('week.upcoming')}
+      sx={{ borderRadius: `${RADIUS.large}px`, boxShadow: SURFACE_SHADOW, overflow: 'hidden' }}
+    >
       <ButtonBase
         aria-expanded={open}
         aria-controls="upcoming-weeks"
         onClick={() => setOpen(!open)}
         sx={{
           width: '100%',
-          minHeight: MIN_TOUCH_TARGET,
+          minHeight: MIN_TOUCH_TARGET + 12,
           px: 2,
           py: 1,
           justifyContent: 'space-between',
@@ -109,6 +114,6 @@ export const UpcomingWeeks = ({ weeks }: UpcomingWeeksProps) => {
           </m.div>
         ) : null}
       </AnimatePresence>
-    </Card>
+    </Paper>
   )
 }

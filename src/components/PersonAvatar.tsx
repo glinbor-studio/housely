@@ -1,3 +1,4 @@
+import { GoogleIcon } from './icons'
 import type { ReactElement, ReactNode } from 'react'
 import { Avatar, Box } from '@mui/material'
 import { readableOn } from '../domain/color'
@@ -31,8 +32,16 @@ export const PersonAvatar = ({ name, color, size = SIZE.avatarMd }: PersonAvatar
 )
 
 // A small round icon on the bottom right corner of a round mark, to say that pressing it changes something
-// (the color of a person, the date of a cleaning).
-export const CornerIcon = ({ icon, children }: { icon: ReactElement; children: ReactNode }) => (
+// (the color of a person, the date of a cleaning). On top when the bottom corner already says something.
+export const CornerIcon = ({
+  icon,
+  children,
+  top = false,
+}: {
+  icon: ReactElement
+  children: ReactNode
+  top?: boolean
+}) => (
   <Box sx={{ position: 'relative', display: 'inline-flex' }}>
     {children}
     <Box
@@ -41,7 +50,7 @@ export const CornerIcon = ({ icon, children }: { icon: ReactElement; children: R
       sx={{
         position: 'absolute',
         right: -4,
-        bottom: -4,
+        ...(top ? { top: -4 } : { bottom: -4 }),
         width: SIZE.badge,
         height: SIZE.badge,
         borderRadius: '50%',
@@ -55,6 +64,33 @@ export const CornerIcon = ({ icon, children }: { icon: ReactElement; children: R
       }}
     >
       {icon}
+    </Box>
+  </Box>
+)
+
+// The G of Google on the bottom right corner of the photo of a person who has a Google account. It sits on
+// the photo, apart from the name; the line under the name says it in words.
+export const GoogleBadge = ({ children }: { children: ReactNode }) => (
+  <Box sx={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+    {children}
+    <Box
+      data-google-badge
+      aria-hidden="true"
+      sx={{
+        position: 'absolute',
+        right: -3,
+        bottom: -3,
+        width: SIZE.mark + 2,
+        height: SIZE.mark + 2,
+        borderRadius: '50%',
+        display: 'grid',
+        placeItems: 'center',
+        bgcolor: 'common.white',
+        boxShadow: (theme) => `0 0 0 2px ${theme.palette.background.paper}`,
+        '& .MuiSvgIcon-root': { fontSize: 13 },
+      }}
+    >
+      <GoogleIcon />
     </Box>
   </Box>
 )

@@ -1,5 +1,24 @@
 import { createTheme, type ThemeOptions } from '@mui/material'
 
+// The band at the top of each section: a soft blue behind the title, the totals and what the mascot says
+interface BandPalette {
+  main: string
+  // Text on the band, and the quieter text beside it
+  contrastText: string
+  secondary: string
+  // A lighter surface that sits on the band: the bubble of the mascot, the invite code, the totals
+  surface: string
+}
+
+declare module '@mui/material/styles' {
+  interface Palette {
+    band: BandPalette
+  }
+  interface PaletteOptions {
+    band?: BandPalette
+  }
+}
+
 // Apple and Google recommend targets of at least 44px for comfortable use with a finger.
 export const MIN_TOUCH_TARGET = 44
 
@@ -18,6 +37,9 @@ export const PAGE_END_PADDING = `calc(${TAB_BAR_HEIGHT}px + max(${TAB_BAR_OFFSET
 // (the tab bar, dialogs and menus). A number in sx multiplies medium, so write these values instead.
 export const RADIUS = { small: 6, medium: 8, large: 14 } as const
 
+// The soft shadow under a group of rows on the page, and under what floats on the band
+export const SURFACE_SHADOW = '0 1px 2px rgba(21, 32, 59, 0.06), 0 4px 14px rgba(21, 32, 59, 0.05)'
+
 // The sizes of the round marks (dots, badges, avatars) that repeat across the screens, in px
 export const SIZE = {
   dot: 14,
@@ -27,6 +49,8 @@ export const SIZE = {
   avatarMd: 40,
   avatarLg: 48,
   hero: 56,
+  // The mascot where it speaks, at the bottom of the band
+  mascot: 84,
 } as const
 
 // A calm, friendly look for a shared home: the shapes and the type of the other apps of the studio, but the
@@ -47,6 +71,12 @@ export const themeOptions: ThemeOptions = {
         background: { default: '#f7f5f1', paper: '#ffffff' },
         text: { primary: '#15203b', secondary: '#5a6275' },
         divider: 'rgba(21, 32, 59, 0.12)',
+        band: {
+          main: '#dfe9fb',
+          contrastText: '#15203b',
+          secondary: '#46526b',
+          surface: '#ffffff',
+        },
       },
     },
     dark: {
@@ -57,6 +87,12 @@ export const themeOptions: ThemeOptions = {
         background: { default: '#141820', paper: '#1e232d' },
         text: { primary: '#eef1f6', secondary: '#aab1c0' },
         divider: 'rgba(238, 241, 246, 0.12)',
+        band: {
+          main: '#1f2b42',
+          contrastText: '#eef1f6',
+          secondary: '#b4bccb',
+          surface: '#2a3550',
+        },
       },
     },
   },

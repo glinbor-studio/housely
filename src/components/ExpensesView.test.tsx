@@ -57,6 +57,12 @@ const setup = (overrides: Partial<Parameters<typeof ExpensesView>[0]> = {}) => {
   return handlers
 }
 
+// Saldar cuentas is a view of its own, opened from its row
+const openSettle = () => userEvent.click(screen.getByRole('button', { name: /^settle up/i }))
+// The actions of an expense show when its row is pressed
+const openOptions = (title: string) =>
+  userEvent.click(screen.getByRole('button', { name: `Options for ${title}` }))
+
 describe('ExpensesView', () => {
   it('lists the expenses, the newest first, with who paid and between how many', () => {
     setup()
@@ -71,7 +77,7 @@ describe('ExpensesView', () => {
     expect(within(items[1]).getByText(/split between everybody/i)).toBeTruthy()
   })
 
-  it('shows the four latest expenses and keeps the rest behind a button that shows them all', async () => {
+  it('shows the three latest expenses and keeps the rest behind a button that shows them all', async () => {
     const many = Array.from({ length: 7 }, (_, index) => ({
       ...dinner,
       id: `e${index}`,
@@ -80,27 +86,67 @@ describe('ExpensesView', () => {
     }))
     setup({ expenses: many })
     const rows = () => screen.getAllByRole('listitem').filter((item) => item.dataset.expense)
-    expect(rows()).toHaveLength(4)
+    expect(rows()).toHaveLength(3)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show 3 more' }))
+    await userEvent.click(screen.getByRole('button', { name: 'See all (7)' }))
     expect(rows()).toHaveLength(7)
 
     await userEvent.click(screen.getByRole('button', { name: 'Show fewer' }))
-    expect(rows()).toHaveLength(4)
+    expect(rows()).toHaveLength(3)
   })
 
   it('has no button to show more when everything fits', () => {
     setup()
-    expect(screen.queryByRole('button', { name: /show .* more/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /see all/i })).toBeNull()
   })
 
-  it('writes the amount of an expense in the color of the text, and who paid it in their color', () => {
+  it('writes the amount of an expense in the color of the text, and its symbol in the color of who paid', () => {
     setup()
     const row = screen.getAllByRole('listitem').find((item) => item.dataset.expense === 'e2')!
     // Red is for a debt or an error: an expense is neither
     expect(getComputedStyle(within(row).getByText('€6.00')).color).not.toBe('rgb(211, 47, 47)')
-    const avatar = within(row).getByText('B')
-    expect(getComputedStyle(avatar).backgroundColor).toBe('rgb(56, 142, 60)')
+    const tile = row.querySelector('[data-payer-color]') as HTMLElement
+    expect(tile.dataset.payerColor).toBe('#388e3c')
+    expect(tile.querySelector('svg')?.getAttribute('data-icon')).toBe('receipt')
+  })
+
+  it('puts where the person stands in the band, with a chip for each person who is owed or owes', () => {
+    setup({ currentMemberId: 'm0' })
+    const band = document.querySelector('[data-page-band]') as HTMLElement
+    expect(band.contains(document.querySelector('[data-standing]'))).toBe(true)
+    const chips = [...band.querySelectorAll('[data-balance-chip]')].map((chip) => chip.textContent)
+    expect(chips).toEqual(['A+€20.00', 'B−€7.00', 'C−€13.00'])
+  })
+
+  it('groups the settling up in one row, with how many payments are left and how much', () => {
+    setup()
+    const row = screen.getByRole('button', { name: /^settle up/i })
+    expect(row.textContent).toContain('2 payments pending · €20.00')
+    // The payments themselves are not on the main view: one row, one tap away
+    expect(screen.queryByRole('button', { name: /mark as paid/i })).toBeNull()
+  })
+
+  it('opens the settle up as a layer, so the back button of the phone closes it', async () => {
+    const onOpenLayer = vi.fn()
+    setup({ layer: null, onOpenLayer, onCloseLayer: vi.fn() })
+    await openSettle()
+    expect(onOpenLayer).toHaveBeenCalledWith('settle')
+  })
+
+  it('goes back from the settle up to the expenses with its own button', async () => {
+    setup()
+    await openSettle()
+    expect(screen.getByRole('heading', { level: 1, name: 'Settle up' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Back to expenses' }))
+    expect(screen.getByRole('button', { name: /add expense/i })).toBeTruthy()
+  })
+
+  it('lets the mascot say who owes the most, and opens the settle up from its bubble', async () => {
+    setup()
+    const line = screen.getByTestId('mascot-line')
+    expect(line.textContent).toBe('Carla still has €13.00 to pay.')
+    await userEvent.click(screen.getByRole('button', { name: 'Carla still has €13.00 to pay.' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Settle up' })).toBeTruthy()
   })
 
   it('says when there are no expenses yet', () => {
@@ -149,8 +195,9 @@ describe('ExpensesView', () => {
     })
   })
 
-  it('shows who is owed and who owes', () => {
+  it('shows who is owed and who owes', async () => {
     setup()
+    await openSettle()
     // Ana paid 30 (owed 20), Ben paid 6 and owes 10 for the dinner and 3 for the soap, Carla owes 13
     const balances = screen.getByRole('region', { name: /balances/i })
     expect(within(balances).getByText(/ana is owed €20\.00/i)).toBeTruthy()
@@ -160,6 +207,7 @@ describe('ExpensesView', () => {
 
   it('suggests the payments that settle everything and registers one that involves the person', async () => {
     const { onPay } = setup()
+    await openSettle()
     const payments = screen.getByRole('region', { name: /settle up/i })
     expect(within(payments).getByText(/ben pays ana €7\.00/i)).toBeTruthy()
     // Carla pays Ana: it does not involve Ben, so he cannot register it
@@ -190,8 +238,11 @@ describe('ExpensesView', () => {
     expect(within(item).getByText('€7.00')).toBeTruthy()
   })
 
-  it('offers to edit and delete only the expenses that the person wrote', () => {
+  it('offers to edit and delete only the expenses that the person wrote, once the row is pressed', async () => {
     setup()
+    expect(screen.queryByRole('button', { name: /edit soap/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Options for Dinner' })).toBeNull()
+    await openOptions('Soap')
     expect(screen.getByRole('button', { name: /edit soap/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /delete soap/i })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /edit dinner/i })).toBeNull()
@@ -200,10 +251,12 @@ describe('ExpensesView', () => {
 
   it('asks before deleting, and nothing happens if it is given up', async () => {
     const { onDelete } = setup()
+    await openOptions('Soap')
     await userEvent.click(screen.getByRole('button', { name: /delete soap/i }))
     expect(onDelete).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: /^cancel$/i }))
     expect(onDelete).not.toHaveBeenCalled()
+    await openOptions('Soap')
     await userEvent.click(screen.getByRole('button', { name: /delete soap/i }))
     await userEvent.click(screen.getByRole('button', { name: /yes, delete/i }))
     expect(onDelete).toHaveBeenCalledWith('e2')
@@ -239,6 +292,7 @@ describe('ExpensesView', () => {
 
   it('edits an expense of the person with the form', async () => {
     const { onEdit } = setup()
+    await openOptions('Soap')
     await userEvent.click(screen.getByRole('button', { name: /edit soap/i }))
     const title = screen.getByLabelText(/what was it for/i)
     await userEvent.clear(title)
@@ -262,6 +316,7 @@ describe('ExpensesView', () => {
 
   describe('sharing the balances summary', () => {
     const sharedText = async (label: RegExp) => {
+      await openSettle()
       await userEvent.click(screen.getByRole('button', { name: label }))
       const whatsapp = screen.getByRole('menuitem', { name: /whatsapp/i })
       return decodeURIComponent((whatsapp.getAttribute('href') ?? '').split('text=')[1] ?? '')
@@ -269,7 +324,7 @@ describe('ExpensesView', () => {
 
     it('is visible with expenses and no period, and shares balances and who pays whom', async () => {
       setup({ flatName: 'Calle Luna' })
-      const text = await sharedText(/share summary/i)
+      const text = await sharedText(/share the accounts/i)
       expect(text).toContain('🧾 Accounts for Calle Luna')
       expect(text).toContain('Total spent: €36.00')
       expect(text).toContain('Ana: +€20.00 (is owed)')
@@ -283,42 +338,41 @@ describe('ExpensesView', () => {
     it('shares the same summary in Spanish', async () => {
       setLocale('es')
       setup({ flatName: 'Calle Luna' })
-      const text = await sharedText(/compartir resumen/i)
+      await userEvent.click(screen.getByRole('button', { name: /^saldar cuentas/i }))
+      await userEvent.click(screen.getByRole('button', { name: /compartir las cuentas/i }))
+      const whatsapp = screen.getByRole('menuitem', { name: /whatsapp/i })
+      const text = decodeURIComponent((whatsapp.getAttribute('href') ?? '').split('text=')[1] ?? '')
       expect(text).toContain('🧾 Cuentas de Calle Luna')
       expect(text).toContain('Ana: +20,00')
       expect(text).toContain('(le deben)')
       expect(text).toContain('Pagos pendientes:')
     })
 
-    it('sits in the balances heading as the same small text button as the other shares', () => {
+    it('is the main button of the settle up, across the whole width', async () => {
       setup({ flatName: 'Calle Luna' })
-      const button = screen.getByRole('button', { name: /share summary/i })
-      // Same presentation as "Share list" in History and "Share rotation" in This week:
-      // a small text button with the share icon, not a large outlined full-width one
-      expect(button.className).toContain('MuiButton-text')
-      expect(button.className).toContain('MuiButton-sizeSmall')
-      expect(button.className).not.toContain('MuiButton-outlined')
-      expect(button.className).not.toContain('MuiButton-fullWidth')
-      const heading = screen.getByRole('heading', { name: 'Balances' })
-      expect(heading.parentElement?.contains(button)).toBe(true)
+      await openSettle()
+      const button = screen.getByRole('button', { name: /share the accounts/i })
+      expect(button.className).toContain('MuiButton-contained')
+      expect(button.className).toContain('MuiButton-fullWidth')
     })
 
-    it('is hidden when there are no expenses', () => {
+    it('is hidden when there are no expenses', async () => {
       setup({ expenses: [] })
-      expect(screen.queryByRole('button', { name: /share summary/i })).toBeNull()
+      await openSettle()
+      expect(screen.queryByRole('button', { name: /share the accounts/i })).toBeNull()
     })
 
     it('says everything is settled instead of empty sections', async () => {
       const own: Expense = { ...dinner, participants: ['m0'] }
       setup({ expenses: [own], flatName: 'Calle Luna' })
-      const text = await sharedText(/share summary/i)
+      const text = await sharedText(/share the accounts/i)
       expect(text).toContain('✅ All settled')
       expect(text).not.toContain('Pending payments')
     })
 
     it('keeps mentioning the closing date near a period close', async () => {
       setup({ flatName: 'Calle Luna', periodCloseDate: '2026-11-01' })
-      const text = await sharedText(/share summary/i)
+      const text = await sharedText(/share the accounts/i)
       expect(text).toContain('Expenses closing on 1 Nov — Calle Luna')
       expect(text).toContain('Settle up before 1 Nov!')
     })

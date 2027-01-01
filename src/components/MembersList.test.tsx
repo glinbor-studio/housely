@@ -213,11 +213,34 @@ describe('MembersList Google mark', () => {
   it('tells everybody, owner or not, who has a Google account and who has not, only for people who have joined', () => {
     renderList({ canManage: false })
     // Ana, Ben has Google; Dana does not; Carl has not joined yet
-    expect(screen.getAllByText('Google account')).toHaveLength(2)
-    expect(screen.getAllByText('No Google')).toHaveLength(1)
+    expect(screen.getAllByText(/Google account/)).toHaveLength(2)
+    expect(screen.getAllByText(/No Google/)).toHaveLength(1)
     const dana = screen.getByText('Dana').closest('li') as HTMLElement
     expect(dana.textContent).toMatch(/no google/i)
     const carl = screen.getByText('Carl').closest('li') as HTMLElement
     expect(carl.textContent).not.toMatch(/google/i)
+  })
+})
+
+describe('MembersList layout', () => {
+  it('lists everybody in one block of rows under its name, not a card each', () => {
+    renderList()
+    expect(screen.getByRole('heading', { level: 2, name: 'In the flat' })).toBeTruthy()
+    const list = screen.getByRole('list', { name: 'In the flat' })
+    expect(list.querySelectorAll(':scope > li')).toHaveLength(4)
+    expect(document.querySelector('.MuiCard-root')).toBeNull()
+  })
+
+  it('puts the G of Google on the photo of who has it, apart from the name, and says it in words', () => {
+    renderList()
+    const ana = screen.getByText('Ana (you)').closest('li') as HTMLElement
+    const badge = ana.querySelector('[data-google-badge]') as HTMLElement
+    expect(badge.querySelector('svg[data-icon="google"]')).toBeTruthy()
+    // The G sits on the photo, not in the line of text next to the name
+    expect(badge.closest('[data-person-text]')).toBeNull()
+    expect(ana.textContent).toContain('Google account')
+    const dana = screen.getByText('Dana').closest('li') as HTMLElement
+    expect(dana.querySelector('[data-google-badge]')).toBeNull()
+    expect(dana.textContent).toContain('No Google')
   })
 })

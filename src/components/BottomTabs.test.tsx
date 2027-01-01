@@ -23,6 +23,15 @@ describe('BottomTabs', () => {
     }
   })
 
+  it('draws each section with a symbol that says what it is', () => {
+    render(<BottomTabs value="week" onChange={() => {}} />)
+    const icons = screen
+      .getAllByRole('button')
+      .map((button) => button.querySelector('svg')?.getAttribute('data-icon'))
+    // A calendar for the week, a wallet for the money, sliders for the settings: no sparkle to guess
+    expect(icons).toEqual(['week', 'history', 'people', 'wallet', 'sliders'])
+  })
+
   it('reports the section the person picks', async () => {
     const onChange = vi.fn()
     render(<BottomTabs value="week" onChange={onChange} />)
