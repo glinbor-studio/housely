@@ -31,6 +31,22 @@ describe('ThisWeek', () => {
     expect(screen.getByText('Ben')).toBeTruthy()
   })
 
+  it('fills only the first button to mark a zone as done: the others are outlined, one tap each', () => {
+    renderWeek({
+      assignments: [
+        { zone: 'Kitchen', member: 'Ana' },
+        { zone: 'Bathroom', member: 'Ben' },
+        { zone: 'Terrace', member: 'Ana' },
+        { zone: 'Hall', member: 'Ana' },
+      ],
+      completions: [{ weekIndex: 2, zone: 'Kitchen', member: 'Ana', doneAt: '2026-10-15' }],
+    })
+    const buttons = screen.getAllByRole('button', { name: /mark as done/i })
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0].className).toContain('MuiButton-contained')
+    expect(buttons[1].className).toContain('MuiButton-outlined')
+  })
+
   it('keeps the initial readable on the color of each person, light or dark', () => {
     // Orange and green need dark text, blue needs white: the same rule as every other avatar of the app
     renderWeek({

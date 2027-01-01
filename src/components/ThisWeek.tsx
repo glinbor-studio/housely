@@ -184,6 +184,10 @@ export const ThisWeek = ({
   const [snackZone, setSnackZone] = useState<string | null>(null)
   // The "+n" of the next zones: the bubble with all of them opens from there, and it is a layer too
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null)
+  const firstToDo = assignments.find(
+    ({ zone, member }) =>
+      member === currentMember && findCompletion(completions, weekIndex, zone) === undefined,
+  )?.zone
   const hiddenNextZones = Math.max(0, nextZones.length - MAX_NEXT_ZONES_SHOWN)
   const shownNextZones = hiddenNextZones > 0 ? nextZones.slice(0, MAX_NEXT_ZONES_SHOWN) : nextZones
   const done = assignments.filter(({ zone }) => findCompletion(completions, weekIndex, zone)).length
@@ -294,6 +298,8 @@ export const ThisWeek = ({
       {assignments.map(({ zone, member }) => {
         const completion = findCompletion(completions, weekIndex, zone)
         const isMine = member === currentMember
+        // One main button on the screen: the first zone the person still has to do
+        const isFirstToDo = zone === firstToDo
         return (
           <m.div key={zone} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={FADE}>
             {/* Whose it is is said with "(you)" and the button to mark it: no thicker border on top */}
@@ -360,7 +366,7 @@ export const ThisWeek = ({
                 {isMine && !completion ? (
                   <Button
                     fullWidth
-                    variant="contained"
+                    variant={isFirstToDo ? 'contained' : 'outlined'}
                     sx={{ mt: 2 }}
                     onClick={() => {
                       onMarkDone({ weekIndex, zone, member, doneAt: today })
